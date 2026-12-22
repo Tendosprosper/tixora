@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tixora Staff</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest-staff.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tixora">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0E3B43">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
+<link rel="modulepreload" href="common.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span id="logo"></span>
+    <div class="brand"><b>Tixora · Staff</b><span id="who">Not signed in</span></div>
+    <button class="btn small" id="btnOut" type="button" hidden>Sign out</button>
+  </header>
+
+  <div class="notice" id="msg" hidden></div>
+
+  <section class="card" id="signin" hidden>
+    <div class="pad">
+      <h2>Staff sign in</h2>
+      <p class="hint" style="margin:0;font-size:1rem">Sign in with the Google account the admin added as staff.</p>
+      <button class="btn primary" id="btnIn" type="button">Sign in with Google</button>
+    </div>
+  </section>
+
+  <section class="card" id="denied" hidden>
+    <div class="pad">
+      <h2>This account is not staff yet</h2>
+      <p class="hint" style="margin:0;font-size:1rem" id="deniedText"></p>
+      <button class="btn" id="btnAgain" type="button" style="align-self:flex-start">Check again</button>
+    </div>
+  </section>
+
+  <section class="card" id="lock" hidden>
+    <div class="pad">
+      <h2>Staff access is paused</h2>
+      <p style="margin:0">Your access to create tickets and manage entry is switched off right now. To continue:</p>
+      <ol class="steps">
+        <li>Contact Tendo's Tech on WhatsApp on <span class="num-big" id="lkNum1"></span>.</li>
+        <li>Or subscribe <b id="lkFee"></b> by Airtel Money to <span class="num-big" id="lkNum2"></span> to continue managing entry, then tell us on WhatsApp so your access can be switched back on.</li>
+      </ol>
+      <a class="btn primary" id="lkWa" href="#" target="_blank" rel="noopener" style="align-self:flex-start">Message on WhatsApp</a>
+    </div>
+  </section>
+
+  <section class="card" id="offCard" hidden>
+    <div class="pad">
+      <h2 id="offTitle">Your access is paused</h2>
+      <p style="margin:0" id="offText">You can still see tickets, but you cannot create, tick or remove them until you subscribe.</p>
+      <ol class="steps">
+        <li>Subscribe <b id="ofFee"></b> by Airtel Money to <span class="num-big" id="ofNum"></span>.</li>
+        <li>Then tell Tendo's Tech on WhatsApp so your access can be switched back on.</li>
+      </ol>
+      <a class="btn primary" id="ofWa" href="#" target="_blank" rel="noopener" style="align-self:flex-start">Message on WhatsApp</a>
+    </div>
+  </section>
+
+  <main id="app" class="wrap" style="padding:0" hidden>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button type="button" data-t="home" aria-pressed="true">Overview</button>
+      <button type="button" data-t="create" aria-pressed="false">Create</button>
+      <button type="button" data-t="list" aria-pressed="false">Tickets</button>
+      <button type="button" data-t="entry" aria-pressed="false">Entry</button>
+    </nav>
+
+    <!-- Overview -->
+    <section id="tHome" class="wrap" style="padding:0">
+      <div class="hero">
+        <div class="label">Tickets produced</div>
+        <div class="num" id="count">0</div>
+        <div class="perf"></div>
+        <div class="mini"><div><b id="miniIn">0</b><span>entered</span></div><div><b id="miniOut">0</b><span>not yet in</span></div><div><b id="miniMine">0</b><span>made by you</span></div></div>
+      </div>
+      <button class="btn primary" id="goCreate" type="button">Create a ticket</button>
+      <section class="card">
+        <div class="card-h"><h2>Latest ticket holders</h2><button class="link" id="seeAll" type="button">See all</button></div>
+        <ul class="list" id="recent"></ul>
+      </section>
+    </section>
+
+    <!-- Create -->
+    <section id="tCreate" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Create ticket</h1><p id="cSub">The ticket is saved under your name.</p></div>
+      <section class="card"><form class="pad" id="fCreate" novalidate>
+        <div class="field"><label for="fName">Full name</label><input type="text" id="fName" maxlength="60" autocomplete="off" placeholder="e.g. Grace Nakato"></div>
+        <div class="field" id="catField" hidden><label for="fCat">Ticket type</label><select class="search" id="fCat"></select></div>
+        <div class="err" id="cErr" role="alert"></div>
+        <button class="btn primary" type="submit" id="cGo">Create &amp; download</button>
+      </form></section>
+    </section>
+
+    <!-- Tickets -->
+    <section id="tList" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Ticket list</h1><p id="listSub"></p></div>
+      <input class="search" id="qList" type="search" placeholder="Search name or number" aria-label="Search tickets">
+      <section class="card"><ul class="list" id="listBody"></ul></section>
+    </section>
+
+    <!-- Entry -->
+    <section id="tEntry" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Handle entry</h1><p>Check a personal number or tick a name when the person walks in.</p></div>
+      <section class="card"><form class="pad" id="scForm" novalidate>
+        <div class="field"><label for="scCode">Personal number on the ticket</label>
+          <input type="text" id="scCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A7K2M"
+            style="min-height:60px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.8rem;letter-spacing:.14em;text-transform:uppercase;width:100%">
+          <span class="hint">It checks by itself once all 5 characters are typed.</span></div>
+        <div id="scResult" aria-live="polite"></div>
+      </form></section>
+      <div class="sum" aria-live="polite"><div class="in"><b id="sIn">0</b><span>Attended</span></div><div class="out"><b id="sOut">0</b><span>Not yet</span></div><div><b id="sAll">0</b><span>Tickets</span></div></div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <input class="search" id="qEntry" type="search" placeholder="Search name or number" aria-label="Search people">
+      <div class="seg" id="seg"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="in" aria-pressed="false">Attended</button><button type="button" data-f="out" aria-pressed="false">Not yet</button></div>
+      <section class="card"><div class="list" id="entryBody"></div></section>
+    </section>
+
+    <!-- ticket preview -->
+    <section class="card" id="pv" hidden><div class="pad">
+      <h2 id="pvTitle">Ticket</h2><img class="preview" id="tImg" alt="Ticket">
+      <div class="btns"><button class="btn primary" id="tDl" type="button">Download</button><button class="btn" id="tShare" type="button">Share image</button><a class="btn" id="tWa" href="#" target="_blank" rel="noopener">WhatsApp message</a><button class="btn" id="tClose" type="button">Close</button></div>
+      <span class="hint">Share image opens the share menu with the ticket picture. Choose WhatsApp, then the person. WhatsApp message sends only the text.</span>
+    </div></section>
+  </main>
+
+  <div class="foot"><span class="tm" id="tendoMark" aria-hidden="true"></span> Built by Tendo's Tech · © Tendoprosper Tech</div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module">
+import { configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, writeBatch, query, where, serverTimestamp, DEFAULTS, cleanSettings, cleanProfile, effCfg, supportFor, isOn, expired, waShareUrl, shareTicketImage, setupInstall, PAGE, $, h, fmtDate, fmtTime, initials, plain, newCode, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+$("#logo").innerHTML = LOGO_SVG; setupInstall();
+const S = { user: null, prof: null, profReady: false, unsubP: null, cfg: { ...DEFAULTS }, cfgReady: false, tickets: [], retired: new Set(), loaded: false, denied: false, unsubT: null, subEv: "", lim: { list: PAGE, entry: PAGE },
+  tab: "home", filter: "all", q: { list: "", entry: "" }, confirm: "", pending: new Set() };
+const msg = (t) => { const m = $("#msg"); m.hidden = !t; m.className = "notice"; m.textContent = t || ""; };
+const me = () => (S.user && S.user.email ? S.user.email.toLowerCase() : "");
+const issued = (v) => (v && v.toDate ? v.toDate() : v ? new Date(v) : new Date());
+const byNewest = (a, b) => b.issuedAt - a.issuedAt;
+const filterBy = (l, q) => { q = q.trim().toLowerCase(); return q ? l.filter((t) => (t.name + " " + t.code).toLowerCase().includes(q)) : l; };
+const empty = (t) => h("div", { class: "empty", text: t });
+
+let auth = null;
+if (!configured) { msg(setupNotice()); }
+else {
+  auth = getAuth(app);
+  $("#btnIn").addEventListener("click", async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { msg("Sign in did not finish. Please try again."); } });
+  $("#btnOut").addEventListener("click", () => signOut(auth));
+  onAuthStateChanged(auth, (u) => {
+    S.user = u; S.denied = false; msg("");
+    if (S.unsubP) { S.unsubP(); S.unsubP = null; } S.prof = null; S.profReady = false;
+    if (u && u.email) {
+      S.unsubP = onSnapshot(doc(db, "staff", me()), (s) => { S.prof = s.exists() ? cleanProfile(s.data()) : null; S.profReady = true; update(); },
+        () => { S.prof = null; S.profReady = true; update(); });
+    }
+    update();
+  });
+  onSnapshot(doc(db, "settings", "event"), (s) => { S.cfg = cleanSettings(s.exists() ? s.data() : {}); S.cfgReady = true; update(); },
+    () => msg("Could not reach the ticket service. Try again in a moment."));
+}
+
+/* ---------- what to show ---------- */
+const viewOnly = () => !!S.prof && !isOn(S.prof);
+function fillLock() {
+  const sp = supportFor(S.cfg, S.prof), n = sp.number, wa = "https://wa.me/" + n.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello, I need access to manage tickets and entry.");
+  $("#lkNum1").textContent = n; $("#lkNum2").textContent = n; $("#lkFee").textContent = sp.fee; $("#lkWa").href = wa;
+  $("#ofNum").textContent = n; $("#ofFee").textContent = sp.fee; $("#ofWa").href = wa;
+}
+function update() {
+  const u = S.user, ready = !!u && S.cfgReady && S.profReady, locked = ready && !!S.prof && !S.cfg.staffOpen;
+  $("#signin").hidden = !!u || !configured;
+  $("#btnOut").hidden = !u; $("#who").textContent = u ? ((S.prof && S.prof.name) || u.email) : "Not signed in";
+  $("#lock").hidden = !locked; fillLock();
+  const want = ready && !!S.prof && S.cfg.staffOpen && !S.denied;
+  $("#offCard").hidden = !(want && S.loaded && viewOnly());
+  const ex = expired(S.prof); $("#offTitle").textContent = ex ? "Your subscription has ended" : "Your access is paused"; $("#offText").textContent = (ex ? "Your access ended on " + S.prof.until + ". " : "") + "You can still see tickets, but you cannot create, tick or remove them until you subscribe.";
+  const cf = $("#catField"); cf.hidden = !S.cfg.cats.length;
+  if (S.cfg.cats.length && $("#fCat").dataset.sig !== S.cfg.cats.join("|")) { $("#fCat").dataset.sig = S.cfg.cats.join("|"); $("#fCat").replaceChildren(...S.cfg.cats.map((c) => h("option", { value: c, text: c }))); }
+  if (viewOnly() && (S.tab === "create")) S.tab = "home";
+  document.querySelector('#tabs [data-t="create"]').hidden = viewOnly(); $("#goCreate").hidden = viewOnly();
+  if (want && S.unsubT && S.subEv !== S.cfg.evId + "|" + (S.prof && S.prof.seeAll)) { S.unsubT(); S.unsubT = null; S.loaded = false; S.tickets = []; S.retired = new Set(); }
+  if (want && !S.unsubT) subscribe();
+  if (!want && S.unsubT) { S.unsubT(); S.unsubT = null; S.loaded = false; S.tickets = []; S.retired = new Set(); }
+  $("#denied").hidden = !(ready && (!S.prof || (S.cfg.staffOpen && S.denied)));
+  if (!$("#denied").hidden) $("#deniedText").textContent = (u.email || "This account") + " has not been added as staff. Ask the admin to add this email, then tap Check again.";
+  $("#app").hidden = !(want && S.loaded);
+  const sub = $("#cSub"); if (S.prof) sub.textContent = (S.prof.max ? "You have made " + S.prof.made + " of " + S.prof.max + " tickets allowed. " : "The ticket is saved under your name. ") + (S.cfg.capacity ? Math.max(0, S.cfg.capacity - S.tickets.length) + " seats left." : "");
+  render();
+}
+function subscribe() {
+  S.subEv = S.cfg.evId + "|" + (S.prof && S.prof.seeAll);
+  const base = collection(db, "tickets");
+  S.unsubT = onSnapshot(S.prof && S.prof.seeAll ? query(base, where("ev", "==", S.cfg.evId)) : query(base, where("by", "==", me())), (snap) => {
+    const live = [], ret = new Set();
+    snap.docs.forEach((d) => { const v = d.data(); if (v.removed === true) ret.add(d.id); else live.push({ code: d.id, name: String(v.name || "Unnamed"), issuedAt: issued(v.issuedAt), entered: v.entered === true, enteredAt: v.enteredAt || "", enteredBy: String(v.enteredBy || ""), by: String(v.by || ""), cat: String(v.cat || ""), ev: String(v.ev || "main") }); });
+    S.tickets = live.filter((t) => (t.ev || "main") === S.cfg.evId); S.retired = ret; S.loaded = true; update();
+  }, () => {
+    S.unsubT = null; S.loaded = false; S.denied = true; $("#app").hidden = true;
+    // If the admin just switched access off, the settings update arrives shortly and shows the lock message instead.
+    setTimeout(() => { if (!S.cfg.staffOpen) S.denied = false; update(); }, 900);
+  });
+}
+$("#btnAgain").addEventListener("click", () => { S.denied = false; update(); });
+
+/* ---------- render ---------- */
+function render() {
+  const T = S.tickets, inN = T.filter((t) => t.entered).length;
+  $("#count").textContent = T.length.toLocaleString(); $("#miniIn").textContent = inN; $("#miniOut").textContent = T.length - inN;
+  $("#miniMine").textContent = T.filter((t) => t.by === me()).length + (S.prof && S.prof.max ? " / " + S.prof.max : "");
+  ["home", "create", "list", "entry"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
+  document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === S.tab)));
+  renderRecent(); renderList(); renderEntry();
+}
+function renderRecent() {
+  const ul = $("#recent"); ul.replaceChildren(); const T = [...S.tickets].sort(byNewest).slice(0, 3); $("#seeAll").hidden = S.tickets.length <= 3;
+  if (!T.length) { ul.append(h("li", null, empty("No tickets yet."))); return; }
+  T.forEach((t) => ul.append(h("li", { class: "row" }, h("div", { class: "av", text: initials(t.name) }), h("div", { class: "who" }, h("strong", { text: t.name }), h("small", { text: fmtDate(t.issuedAt) })), h("span", { class: "pill" + (t.entered ? " in" : ""), text: t.entered ? "Entered" : "Not yet" }))));
+}
+function renderList() {
+  const body = $("#listBody"); body.replaceChildren(); $("#listSub").textContent = S.tickets.length + (S.tickets.length === 1 ? " ticket" : " tickets") + " produced";
+  let T = filterBy([...S.tickets].sort(byNewest), S.q.list);
+  if (!T.length) { body.append(h("li", null, empty(S.tickets.length ? "No match for that search." : "No tickets yet."))); return; }
+  const totalL = T.length; T = T.slice(0, S.lim.list);
+  T.forEach((t) => {
+    const acts = S.confirm === t.code
+      ? h("div", { class: "btns" }, h("span", { class: "hint", text: "Remove for good? This number can never be used again." }),
+          h("button", { class: "btn small danger", type: "button", text: "Yes, remove", onclick: () => removeTicket(t.code) }),
+          h("button", { class: "btn small", type: "button", text: "Keep", onclick: () => { S.confirm = ""; renderList(); } }))
+      : h("div", { class: "btns" }, h("button", { class: "btn small", type: "button", text: "View / download", onclick: () => showTicket(t) }),
+          viewOnly() ? null : h("button", { class: "btn small", type: "button", text: "Remove", "aria-label": "Remove ticket for " + t.name, onclick: () => { S.confirm = t.code; renderList(); } }));
+    body.append(h("li", { class: "row" }, h("div", { class: "av", text: initials(t.name) }),
+      h("div", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }), "  ·  " + fmtDate(t.issuedAt) + (t.cat ? "  ·  " + t.cat : ""))), acts));
+  });
+  const mb = more("list", totalL, renderList); if (mb) body.append(h("li", null, mb));
+}
+const more = (key, total, again) => total > S.lim[key] ? h("button", { class: "btn small", type: "button", style: "margin:10px auto", text: "Show more (" + (total - S.lim[key]) + " left)", onclick: () => { S.lim[key] += PAGE; again(); } }) : null;
+function renderEntry() {
+  const T = S.tickets, inN = T.filter((t) => t.entered).length, out = T.length - inN;
+  $("#sIn").textContent = inN; $("#sOut").textContent = out; $("#sAll").textContent = T.length; $("#bar").style.width = (T.length ? Math.round(inN / T.length * 100) : 0) + "%";
+  document.querySelectorAll("#seg button").forEach((b) => { const f = b.dataset.f; b.setAttribute("aria-pressed", String(f === S.filter)); b.textContent = (f === "all" ? "All (" + T.length : f === "in" ? "Attended (" + inN : "Not yet (" + out) + ")"; });
+  const body = $("#entryBody"); body.replaceChildren();
+  let L = [...T].sort((a, b) => a.name.localeCompare(b.name)); if (S.filter === "in") L = L.filter((t) => t.entered); if (S.filter === "out") L = L.filter((t) => !t.entered); L = filterBy(L, S.q.entry);
+  if (!L.length) { body.append(empty(T.length ? "No one matches." : "No tickets yet.")); return; }
+  const totalE = L.length; L = L.slice(0, S.lim.entry);
+  L.forEach((t) => {
+    const cb = h("input", { type: "checkbox", checked: t.entered, disabled: S.pending.has(t.code) || viewOnly(), "aria-label": "Mark " + t.name + " as entered" });
+    cb.addEventListener("change", () => setEntered(t.code, cb.checked));
+    body.append(h("label", { class: "entry-row" + (t.entered ? " in" : "") }, cb, h("span", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }))),
+      h("span", { class: "pill" + (t.entered ? " in" : ""), text: t.entered ? "In " + fmtTime(t.enteredAt) + (t.enteredBy ? " · " + (t.enteredBy === me() ? "you" : t.enteredBy.split("@")[0]) : "") : "Not yet" })));
+  });
+  const mb = more("entry", totalE, renderEntry); if (mb) body.append(mb);
+}
+
+/* ---------- actions ---------- */
+async function setEntered(code, val) {
+  S.pending.add(code);
+  try { await updateDoc(doc(db, "tickets", code), { entered: val, enteredAt: val ? new Date().toISOString() : "", enteredBy: val ? me() : "" }); } catch (e) { toast("Could not update. Check your connection."); }
+  S.pending.delete(code); render();
+}
+async function removeTicket(code) {
+  S.confirm = "";
+  try { await setDoc(doc(db, "tickets", code), { removed: true, removedAt: new Date().toISOString() }); toast("Ticket removed"); } catch (e) { toast("Could not remove. Check your connection."); }
+  render();
+}
+function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.t); });
+$("#goCreate").addEventListener("click", () => go("create"));
+$("#seeAll").addEventListener("click", () => go("list"));
+$("#qList").addEventListener("input", (e) => { S.q.list = e.target.value; S.lim.list = PAGE; renderList(); });
+$("#qEntry").addEventListener("input", (e) => { S.q.entry = e.target.value; S.lim.entry = PAGE; renderEntry(); });
+$("#seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.filter = b.dataset.f; renderEntry(); });
+
+/* ---------- create ---------- */
+let creating = false;
+$("#fCreate").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (creating) return;
+  const name = $("#fName").value.replace(/\s+/g, " ").trim();
+  if (name.length < 2) { $("#cErr").textContent = "Enter the person's full name."; return; }
+  creating = true; $("#cGo").disabled = true; $("#cErr").textContent = "";
+  if (viewOnly()) { creating = false; $("#cGo").disabled = false; $("#cErr").textContent = "Your access is paused."; return; }
+  if (S.prof && S.prof.max && S.prof.made >= S.prof.max) { creating = false; $("#cGo").disabled = false; $("#cErr").textContent = "You have reached your limit of " + S.prof.max + " tickets. Contact the admin to raise it."; return; }
+  if (S.cfg.capacity && S.tickets.length >= S.cfg.capacity) { creating = false; $("#cGo").disabled = false; $("#cErr").textContent = "The event is full (" + S.cfg.capacity + " tickets)."; return; }
+  const cat = S.cfg.cats.length ? $("#fCat").value : "";
+  const used = new Set([...S.tickets.map((t) => t.code), ...S.retired]); let code = null;
+  for (let i = 0; i < 8 && !code; i++) {
+    let c; do { c = newCode(); } while (used.has(c));
+    try {
+      const b = writeBatch(db);
+      b.set(doc(db, "tickets", c), { name, issuedAt: serverTimestamp(), entered: false, enteredAt: "", by: me(), ev: S.cfg.evId, ...(cat ? { cat } : {}) });
+      b.update(doc(db, "staff", me()), { made: (S.prof ? S.prof.made : 0) + 1 });
+      await b.commit(); code = c;
+    }
+    catch (err) { used.add(c); if (!(err && err.code === "permission-denied")) break; }
+  }
+  creating = false; $("#cGo").disabled = false;
+  if (!code) { $("#cErr").textContent = "The ticket could not be created. Check your connection. Your access may be paused or you may have reached your limit."; return; }
+  $("#fName").value = ""; await showTicket({ name, code, cat, issuedAt: new Date() }, true);
+});
+
+/* ---------- check number ---------- */
+function scanMsg(kind, title, sub, extra) {
+  const col = kind === "ok" ? "var(--ok)" : kind === "warn" ? "var(--warn)" : "var(--danger)", bg = kind === "ok" ? "var(--ok-bg)" : "var(--surface-2)";
+  const box = $("#scResult"); box.replaceChildren();
+  box.append(h("div", { style: `border:2px solid ${col};background:${bg};border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px` },
+    h("strong", { style: `font-family:var(--display);font-size:1.3rem;color:${col}`, text: title }), sub ? h("div", { style: "font-size:1.1rem;font-weight:600;overflow-wrap:anywhere", text: sub }) : null, extra || null));
+}
+async function checkCode(raw) {
+  const p = plain(raw); $("#scCode").value = "";
+  if (!p) { scanMsg("bad", "Type the number", "Enter the personal number printed on the ticket."); return; }
+  const t = S.tickets.find((x) => plain(x.code) === p);
+  if (!t) { scanMsg("bad", "Not authorized", "No ticket has the number " + p + "."); return; }
+  const meta = h("small", { class: "code", text: t.code + "  ·  issued " + fmtDate(t.issuedAt) });
+  if (t.entered) { scanMsg("warn", "Already used", t.name, h("div", null, meta, h("div", { class: "hint", text: "Entered at " + fmtTime(t.enteredAt) + " on " + fmtDate(t.enteredAt) + "." }))); return; }
+  if (viewOnly()) { scanMsg("warn", "Valid ticket · view only", t.name, h("div", null, meta, h("div", { class: "hint", text: "Your access is paused, so this ticket was not marked as entered." }))); return; }
+  try { await updateDoc(doc(db, "tickets", t.code), { entered: true, enteredAt: new Date().toISOString(), enteredBy: me() }); }
+  catch (e) { scanMsg("warn", "Valid ticket, but not saved", t.name, h("div", { class: "hint", text: "Check your connection and try again." })); return; }
+  scanMsg("ok", "Authorized · marked as entered", t.name, h("div", null, meta, h("div", { class: "btns", style: "margin-top:8px" },
+    h("button", { class: "btn small", type: "button", text: "Undo", onclick: async () => { try { await updateDoc(doc(db, "tickets", t.code), { entered: false, enteredAt: "", enteredBy: "" }); scanMsg("warn", "Entry undone", t.name); } catch (e) { toast("Could not undo."); } } }))));
+}
+$("#scForm").addEventListener("submit", (e) => { e.preventDefault(); checkCode($("#scCode").value); });
+$("#scCode").addEventListener("input", (e) => { const p = plain(e.target.value); if (p.length < 5) return; if (!S.tickets.some((t) => { const c = plain(t.code); return c.length > p.length && c.startsWith(p); })) checkCode(e.target.value); });
+
+/* ---------- ticket preview ---------- */
+let cur = null;
+async function showTicket(t, fresh) {
+  $("#pv").hidden = false; $("#pvTitle").textContent = fresh ? "Ticket created" : t.name; $("#tImg").removeAttribute("src");
+  const cfgT = effCfg(S.cfg, S.prof); $("#tWa").href = waShareUrl(t, cfgT);
+  try { const canvas = await renderTicket(t, cfgT); cur = { t, canvas }; $("#tImg").src = canvas.toDataURL("image/png"); $("#pv").scrollIntoView({ behavior: "smooth" }); if (fresh) downloadTicket(canvas, t); }
+  catch (e) { toast("The ticket image could not be drawn."); }
+}
+$("#tDl").addEventListener("click", () => cur && downloadTicket(cur.canvas, cur.t));
+$("#tShare").addEventListener("click", async () => { if (!cur) return; const ok = await shareTicketImage(cur.canvas, cur.t, effCfg(S.cfg, S.prof)); if (!ok) { downloadTicket(cur.canvas, cur.t); toast("Sharing is not available here. The image was downloaded, so attach it in WhatsApp."); } });
+$("#tClose").addEventListener("click", () => { $("#pv").hidden = true; });
+setInterval(() => { if (S.prof && S.prof.untilMs) update(); }, 60000);
+
+try { $("#tendoMark").innerHTML = TENDO_SVG("currentColor"); } catch (e) {}
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tixora</title>
+<meta name="description" content="Tixora makes event tickets simple: create tickets with a personal number, check guests in at the gate and manage your team.">
+<meta name="theme-color" content="#0E3B43">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="common.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body>
+<div class="lp">
+  <header class="nav">
+    <a class="brandmark" href="#top" aria-label="Tixora home"><img src="brand/tixora-mark.png" alt="" width="51" height="34"><b>Tixora</b></a>
+    <nav class="links" aria-label="Page sections"><a href="#learn">What it does</a><a href="#try">Try it</a><a href="#join">Pricing</a></nav>
+    <a class="btn cta" href="staff.html">Sign in</a>
+  </header>
+
+  <section class="hero2" id="top">
+    <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+      <span class="eyebrow">Event tickets for Uganda and beyond</span>
+      <h1>Tickets, made <em>simple.</em></h1>
+      <p class="lead">Make a ticket with a personal number in seconds, send it on WhatsApp, and check guests in at the gate. You and your team, all from your phone.</p>
+      <div class="cta-row">
+        <a class="btn orange big" href="#try">Try a demo ticket</a>
+        <a class="btn big" href="staff.html">Sign in</a>
+        <a class="btn ghost big" href="#join">Request an account</a>
+      </div>
+      <div class="trust"><span>Works on phone and computer</span><span>Install it like an app</span><span>Share tickets on WhatsApp</span></div>
+    </div>
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <div class="tk" id="tk" aria-hidden="true">
+          <div class="l"><small>ADMIT ONE</small><div class="t">Kampala <span class="o">Gala</span> Night</div><small style="margin-top:10px;color:var(--orange)">ISSUED TO</small><div class="nm">Aine Joel</div></div>
+          <div class="scan"></div>
+          <div class="r"><small>PERSONAL NUMBER</small><div class="code">TX7K2</div></div>
+        </div>
+      </div>
+      <div class="chip" aria-hidden="true"><i>&#10003;</i> Authorized &middot; Aine Joel</div>
+    </div>
+  </section>
+
+  <section id="learn" aria-labelledby="learnH">
+    <span class="eyebrow">Meet Tixora</span>
+    <h2 id="learnH" style="margin-top:6px">Everything for your event, in one place</h2>
+    <div class="seg" role="tablist" aria-label="About Tixora">
+      <button role="tab" id="tabDo" aria-selected="true" aria-controls="pDo">What it does</button>
+      <button role="tab" id="tabHow" aria-selected="false" aria-controls="pHow" tabindex="-1">How to use it</button>
+    </div>
+
+    <div class="panel" id="pDo" role="tabpanel" aria-labelledby="tabDo">
+      <div class="grid two">
+        <article class="card feat">
+          <h3>Make tickets in seconds</h3>
+          <div class="mini-ui" id="mkUi"><div class="field-fake"><span id="mkName"></span><span class="caret"></span></div><div class="reel" id="mkReel" aria-label="Example personal number"></div></div>
+          <p>Type a name and get a ticket with its own 5-character personal number. Download it as a picture or share it straight to WhatsApp.</p>
+        </article>
+        <article class="card feat">
+          <h3>Check people in at the gate</h3>
+          <div class="mini-ui" id="gtUi"><div class="tally"><span><b id="gtIn">0</b> in</span><span><b id="gtOut">4</b> not yet</span></div><div id="gtList" style="display:flex;flex-direction:column;gap:8px"></div></div>
+          <p>Type the number or tick the name. Used and unknown numbers are caught straight away. Tap the guests above to try it.</p>
+        </article>
+        <article class="card feat">
+          <h3>Your team, your rules</h3>
+          <div class="mini-ui" id="stUi"></div>
+          <p>Add staff by their Google account. Switch any person off, set a ticket limit and an end date, and give each one their own event details and background.</p>
+        </article>
+        <article class="card feat">
+          <h3>See who made what</h3>
+          <div class="mini-ui" id="brUi"><div class="bars" id="bars"></div></div>
+          <p>Every ticket is recorded under the person who made it. Download the guest list or a staff report for Excel whenever you like.</p>
+        </article>
+      </div>
+      <div class="chips" aria-label="More features"><span>Ticket types like VIP</span><span>Capacity limit</span><span>Several events</span><span>Backup file</span><span>Install as an app</span><span>Removed numbers never come back</span></div>
+    </div>
+
+    <div class="panel" id="pHow" role="tabpanel" aria-labelledby="tabHow" hidden>
+      <div class="how">
+        <ol class="steps2" id="steps">
+          <li><button type="button" data-i="0"><span class="num">1</span><span><b>Request an account</b><span class="d">Send your name, WhatsApp number and Google email below. We reply on WhatsApp and set you up once the subscription is paid.</span></span><i class="prog"></i></button></li>
+          <li><button type="button" data-i="1"><span class="num">2</span><span><b>Sign in with Google</b><span class="d">Use the same Google account you gave us. No password to remember.</span></span><i class="prog"></i></button></li>
+          <li><button type="button" data-i="2"><span class="num">3</span><span><b>Create and share tickets</b><span class="d">Type the guest's name, pick a ticket type, then download the picture or share it on WhatsApp.</span></span><i class="prog"></i></button></li>
+          <li><button type="button" data-i="3"><span class="num">4</span><span><b>Check guests in</b><span class="d">At the gate, type the 5-character number. A valid ticket is marked as entered, and a used one is flagged.</span></span><i class="prog"></i></button></li>
+        </ol>
+        <div class="phone" aria-hidden="true"><i class="notch"></i><div class="screen">
+          <div class="sc show"><h4>Request an account</h4><div class="f">Grace Nakato</div><div class="f">+256 7XX XXX XXX</div><div class="f">grace@gmail.com</div><div class="go">Send request</div></div>
+          <div class="sc"><h4>Staff sign in</h4><p class="fine" style="margin:0">Use your Google account.</p><div class="gbtn">Sign in with Google</div></div>
+          <div class="sc"><h4>Create ticket</h4><div class="f">Samuel Okello</div><div class="go">Create ticket</div><div class="mt">Admit one &middot; K7M2Q</div></div>
+          <div class="sc"><h4>Entry</h4><div class="f" style="justify-content:space-between">K7M2Q <b style="color:var(--ok)">&#10003; Authorized</b></div><div class="f" style="justify-content:space-between">Samuel Okello <span>In 10:08</span></div><div class="f" style="justify-content:space-between;opacity:.6">Grace Nakato <span>Not yet</span></div></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="try" aria-labelledby="tryH">
+    <span class="eyebrow">Try it</span>
+    <h2 id="tryH" style="margin-top:6px">Make a demo ticket</h2>
+    <p class="lead" style="margin-top:10px">See what your guests get. The demo ticket carries a DEMO mark and can't be saved from this page. Real tickets come with an account.</p>
+    <div class="demo" style="margin-top:22px">
+      <form class="card demo-box" id="demoForm" novalidate>
+        <div><label class="l" for="dName">Guest name</label><input class="in" id="dName" maxlength="40" placeholder="e.g. Grace Nakato" autocomplete="off"></div>
+        <div class="err" id="dErr" role="alert"></div>
+        <button class="btn orange big" type="submit">Create demo ticket</button>
+        <p class="fine">Want real tickets you can download and share? <a href="#join" style="color:var(--accent);font-weight:700">Request an account</a> or <a href="staff.html" style="color:var(--accent);font-weight:700">sign in</a>.</p>
+      </form>
+      <div class="demo-out" id="dOut"><span>Your demo ticket appears here.</span></div>
+    </div>
+  </section>
+
+  <section id="join" aria-labelledby="joinH">
+    <span class="eyebrow">Get started</span>
+    <h2 id="joinH" style="margin-top:6px">Pricing and account request</h2>
+    <div class="sign" style="margin-top:22px">
+      <div class="price card">
+        <span class="eyebrow" style="color:rgba(255,255,255,.75)">Staff account</span>
+        <div class="amt" id="pFee">UGX 40,000</div>
+        <div id="pNote" style="color:rgba(255,255,255,.8)" hidden></div>
+        <ul>
+          <li>Create tickets with a personal number</li>
+          <li>Download and share tickets as pictures</li>
+          <li>Check guests in at the gate</li>
+          <li>Your own event details, phone number and background on your tickets</li>
+          <li>Works on phone and computer, and installs like an app</li>
+        </ul>
+        <div class="pay">After we approve you, subscribe by Airtel Money to <b id="pNum">+256702640109</b>, then tell us on WhatsApp so we can switch your access on.</div>
+      </div>
+      <div>
+        <form class="card reqform" id="reqForm" novalidate>
+          <h3>Request an account</h3>
+          <div><label class="l" for="rName">Your name</label><input class="in" id="rName" maxlength="60" autocomplete="name" placeholder="e.g. Grace Nakato"></div>
+          <div><label class="l" for="rPhone">WhatsApp number</label><input class="in" id="rPhone" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="+256 7XX XXX XXX"></div>
+          <label class="chk" for="rWa"><input type="checkbox" id="rWa"> <span>This number is on WhatsApp. We will message you there.</span></label>
+          <div><label class="l" for="rMail">Google account email</label><input class="in" id="rMail" type="email" inputmode="email" autocapitalize="none" maxlength="120" autocomplete="email" placeholder="you@gmail.com"><p class="fine" style="margin-top:6px">This is the account you will sign in with.</p></div>
+          <div><label class="l" for="rNote">Anything we should know? (optional)</label><textarea class="in" id="rNote" maxlength="200" placeholder="e.g. a wedding in March with 300 guests"></textarea></div>
+          <div class="err" id="rErr" role="alert"></div>
+          <button class="btn primary big" id="rGo" type="submit">Send request</button>
+        </form>
+        <div class="card ok-card" id="rOk" hidden>
+          <h3>Request sent</h3>
+          <p style="margin:0">Thank you, <b id="rOkName"></b>. We will message you on WhatsApp on <b id="rOkPhone"></b>.</p>
+          <a class="btn orange" id="rOkWa" href="#" target="_blank" rel="noopener">Message us on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot2">
+    <div class="by"><span id="tendoMark" aria-hidden="true"></span><div><b style="color:var(--fg)">Built by Tendo's Tech</b><br>&copy; <span id="yr"></span> Tendoprosper Tech</div></div>
+    <div style="display:flex;gap:16px;align-items:center"><img src="brand/tixora-mark.png" alt="Tixora" width="45" height="30"><a class="btn" href="staff.html">Sign in</a></div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module">
+import { configured, db, doc, setDoc, onSnapshot, serverTimestamp, DEFAULTS, cleanSettings, renderTicket, TENDO_SVG, toast } from "./common.js";
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+$("#yr").textContent = new Date().getFullYear();
+$("#tendoMark").innerHTML = TENDO_SVG("currentColor");
+
+/* run a loop only while its element is on screen */
+function whenVisible(el, start, stop) { const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting ? start() : stop()), { threshold: .25 }); io.observe(el); }
+
+/* ---------- pricing from settings ---------- */
+let cfg = { ...DEFAULTS };
+function fillPrice() {
+  $("#pFee").textContent = cfg.staffFee; $("#pNum").textContent = cfg.supportNumber;
+  const n = $("#pNote"); n.hidden = !cfg.pricingNote; n.textContent = cfg.pricingNote || "";
+}
+if (configured) onSnapshot(doc(db, "settings", "event"), (s) => { cfg = cleanSettings(s.exists() ? s.data() : {}); fillPrice(); }, () => {});
+fillPrice();
+
+/* ---------- hero ticket tilt ---------- */
+const tk = $("#tk");
+if (!reduce) $("#stage").addEventListener("pointermove", (e) => { const r = tk.getBoundingClientRect(); const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; tk.style.setProperty("--ry", (px * 14) + "deg"); tk.style.setProperty("--rx", (-py * 12) + "deg"); });
+$("#stage").addEventListener("pointerleave", () => { tk.style.setProperty("--ry", "0deg"); tk.style.setProperty("--rx", "0deg"); });
+
+/* ---------- tabs ---------- */
+const tabs = [$("#tabDo"), $("#tabHow")], panels = [$("#pDo"), $("#pHow")];
+function pick(i, focus) { tabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; panels[k].hidden = k !== i; }); if (focus) tabs[i].focus(); if (i === 0) drawBars(); else startSteps(); }
+tabs.forEach((t, i) => { t.addEventListener("click", () => pick(i)); t.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pick((i + 1) % 2, true); } }); });
+
+/* ---------- make tickets demo ---------- */
+const CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", NAMES = ["Grace Nakato", "Samuel Okello", "Aine Joel", "Mercy Atim"];
+const reel = $("#mkReel"); for (let i = 0; i < 5; i++) reel.append(document.createElement("b")); const slots = [...reel.children]; slots.forEach((s) => (s.textContent = "?"));
+let mkRun = false, mkTok = 0;
+async function mkLoop() {
+  const tok = ++mkTok; let n = 0; mkRun = true;
+  if (reduce) { $("#mkName").textContent = NAMES[0]; "TX7K2".split("").forEach((c, i) => (slots[i].textContent = c)); return; }
+  while (mkRun && tok === mkTok) {
+    const nm = NAMES[n++ % NAMES.length], el = $("#mkName"); el.textContent = ""; slots.forEach((s) => (s.textContent = "?"));
+    for (const c of nm) { if (!mkRun || tok !== mkTok) return; el.textContent += c; await sleep(65); }
+    await sleep(350); const code = Array.from({ length: 5 }, () => CH[Math.floor(Math.random() * CH.length)]);
+    for (let f = 0; f < 22; f++) { if (!mkRun || tok !== mkTok) return; slots.forEach((s, i) => { s.textContent = f > 8 + i * 3 ? code[i] : CH[Math.floor(Math.random() * CH.length)]; }); await sleep(55); }
+    await sleep(2200);
+  }
+}
+whenVisible($("#mkUi"), () => { if (!mkRun) mkLoop(); }, () => { mkRun = false; });
+
+/* ---------- gate demo ---------- */
+const guests = [["Grace Nakato", "K7M2Q"], ["Samuel Okello", "TX7K2"], ["Aine Joel", "9PQ4R"], ["Mercy Atim", "B3NH8"]], gl = $("#gtList"), gOn = new Set(); let gUser = false, gTimer = 0;
+guests.forEach(([n, c], i) => { const b = document.createElement("button"); b.type = "button"; b.className = "guest"; b.innerHTML = '<span class="bx" aria-hidden="true">&#10003;</span><span></span><small></small>'; b.children[1].textContent = n; b.children[2].textContent = c; b.setAttribute("aria-pressed", "false");
+  b.addEventListener("click", () => { gUser = true; clearInterval(gTimer); toggleG(i); }); gl.append(b); });
+function toggleG(i) { gOn.has(i) ? gOn.delete(i) : gOn.add(i); paintG(); }
+function paintG() { [...gl.children].forEach((b, k) => { const on = gOn.has(k); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); $("#gtIn").textContent = gOn.size; $("#gtOut").textContent = guests.length - gOn.size; }
+whenVisible($("#gtUi"), () => { if (gUser || reduce) return; clearInterval(gTimer); gTimer = setInterval(() => { if (gOn.size === guests.length) { gOn.clear(); paintG(); return; } toggleG(gOn.size); }, 1700); }, () => clearInterval(gTimer));
+
+/* ---------- team demo ---------- */
+const staff = [["Grace Nakato", true, 12], ["Samuel Okello", true, 7], ["Aine Joel", false, 20]], st = $("#stUi");
+staff.forEach(([n, on, made], i) => {
+  const row = document.createElement("div"); row.className = "staffrow"; row.innerHTML = '<div class="n"></div><button class="sw" type="button" role="switch"></button>';
+  const sw = row.querySelector(".sw"), nm = row.querySelector(".n"); nm.append(n); const sm = document.createElement("small"); nm.append(sm);
+  const paint = () => { sw.setAttribute("aria-checked", on); sw.setAttribute("aria-label", n + " access"); sm.textContent = on ? "Active  ·  " + made + " tickets made" : "Paused  ·  view only, sees the subscribe message"; sm.style.color = on ? "" : "var(--danger)"; };
+  sw.addEventListener("click", () => { on = !on; paint(); }); paint(); st.append(row);
+});
+
+/* ---------- bars ---------- */
+const bd = [["Grace", 42], ["Samuel", 28], ["Aine", 17], ["Mercy", 9]], bars = $("#bars");
+bd.forEach(([n, v]) => { const d = document.createElement("div"); d.innerHTML = "<em style='font-style:normal'></em><span></span><i></i>"; d.children[0].textContent = v; d.children[2].textContent = n; bars.append(d); });
+function drawBars() { const sp = $$("span", bars); sp.forEach((s) => (s.style.height = "0")); requestAnimationFrame(() => requestAnimationFrame(() => sp.forEach((s, i) => (s.style.height = (bd[i][1] / 42 * 100 * .78) + "%")))); }
+whenVisible($("#brUi"), drawBars, () => {}); 
+
+/* ---------- how to use ---------- */
+const stepBtns = $$("#steps button"), screens = $$(".phone .sc"); let cur = -1, stepTimer = 0, stepUser = false;
+function setStep(i) { cur = i; stepBtns.forEach((b, k) => { b.setAttribute("aria-current", k === i); const p = $(".prog", b); p.style.transition = "none"; p.style.width = "0"; }); screens.forEach((s, k) => s.classList.toggle("show", k === i));
+  if (!stepUser && !reduce) { const p = $(".prog", stepBtns[i]); requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = "width 5s linear"; p.style.width = "100%"; })); } }
+function startSteps() { clearInterval(stepTimer); setStep(Math.max(cur, 0)); if (!stepUser && !reduce) stepTimer = setInterval(() => setStep((cur + 1) % 4), 5000); }
+stepBtns.forEach((b, i) => b.addEventListener("click", () => { stepUser = true; clearInterval(stepTimer); setStep(i); }));
+
+/* ---------- demo ticket ---------- */
+const dOut = $("#dOut"); let busy = false;
+$("#demoForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); if (busy) return; const name = $("#dName").value.trim().replace(/\s+/g, " ");
+  if (name.length < 2) { $("#dErr").textContent = "Type a name with at least 2 letters."; return; } $("#dErr").textContent = ""; busy = true;
+  try {
+    const d = new Date(); d.setDate(d.getDate() + 30);
+    const c = await renderTicket({ name, code: "DEMO", issuedAt: new Date() }, { title: "Your Event Name", date: d.toISOString().slice(0, 10), location: "Kampala, Uganda", quote: "Every great event starts with a ticket.", contact: cfg.supportNumber, bg: "" });
+    const x = c.getContext("2d"); x.save(); x.translate(c.width / 2, c.height / 2); x.rotate(-.42); x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 96px 'Bricolage Grotesque',sans-serif";
+    for (let r = -6; r <= 6; r++) for (let q = -4; q <= 4; q++) { x.fillStyle = "rgba(255,255,255,.2)"; x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 3; const tx = q * 520 + (r % 2 ? 260 : 0), ty = r * 130; x.strokeText("DEMO · NOT VALID", tx, ty); x.fillText("DEMO · NOT VALID", tx, ty); }
+    x.restore();
+    c.setAttribute("role", "img"); c.setAttribute("aria-label", "Demo ticket for " + name + ", marked DEMO"); c.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    const shield = document.createElement("div"); shield.className = "shield"; shield.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    dOut.replaceChildren(c, shield); dOut.style.padding = "0"; dOut.style.border = "0";
+    const note = document.createElement("p"); note.className = "fine"; note.style.marginTop = "10px"; note.textContent = "This is a demo and cannot be downloaded. Request an account to make real tickets.";
+    dOut.parentElement.querySelector(".fine.dn")?.remove(); note.classList.add("dn"); dOut.after(note);
+  } catch (err) { $("#dErr").textContent = "Could not draw the demo. Please try again."; }
+  busy = false;
+});
+
+/* ---------- account request ---------- */
+$("#reqForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); const err = $("#rErr"); err.textContent = "";
+  const name = $("#rName").value.trim().replace(/\s+/g, " "), phone = $("#rPhone").value.trim(), email = $("#rMail").value.trim().toLowerCase(), note = $("#rNote").value.trim();
+  if (name.length < 2) return void (err.textContent = "Enter your name.");
+  if (!/^\+?[0-9][0-9 ()-]{6,18}$/.test(phone)) return void (err.textContent = "Enter your WhatsApp number with the country code, like +256 7XX XXX XXX.");
+  if (!$("#rWa").checked) return void (err.textContent = "Tick the box to confirm this number is on WhatsApp.");
+  if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email) || email.length > 120) return void (err.textContent = "Enter the Google email you will sign in with.");
+  if (!configured) return void (err.textContent = "The site is not connected to its database yet.");
+  const go = $("#rGo"); go.disabled = true; go.textContent = "Sending…";
+  try {
+    await setDoc(doc(db, "requests", email), { name, phone, email, ...(note ? { note } : {}), createdAt: serverTimestamp() });
+    $("#reqForm").hidden = true; $("#rOk").hidden = false; $("#rOkName").textContent = name; $("#rOkPhone").textContent = phone;
+    $("#rOkWa").href = "https://wa.me/" + cfg.supportNumber.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello, I just requested a Tixora account. My name is " + name + ".");
+    $("#rOk").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (ex) {
+    err.textContent = ex && ex.code === "permission-denied" ? "We already have a request from this email. We will message you on WhatsApp." : "Could not send. Check your connection and try again.";
+  }
+  go.disabled = false; go.textContent = "Send request";
+});
+</script>
+</body>
+</html>

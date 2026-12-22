@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tixora Admin</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest-admin.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tixora">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0E3B43">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js">
+<link rel="modulepreload" href="common.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span id="logo"></span>
+    <div class="brand"><b>Tixora · Admin</b><span id="who">Not signed in</span></div>
+    <button class="btn small" id="btnOut" type="button" hidden>Sign out</button>
+  </header>
+
+  <div class="notice" id="msg" hidden></div>
+
+  <section class="card" id="signin" hidden>
+    <div class="pad">
+      <h2>Admin sign in</h2>
+      <p class="hint" style="margin:0;font-size:1rem">Sign in with the Google account you set as admin. Only that account can see tickets or switch issuing on and off.</p>
+      <button class="btn primary" id="btnIn" type="button">Sign in with Google</button>
+    </div>
+  </section>
+
+  <main id="app" class="wrap" style="padding:0" hidden>
+    <nav class="tabs six" id="tabs" aria-label="Sections">
+      <button type="button" data-t="home" aria-pressed="true">Overview</button>
+      <button type="button" data-t="list" aria-pressed="false">Tickets</button>
+      <button type="button" data-t="entry" aria-pressed="false">Entry</button>
+      <button type="button" data-t="staff" aria-pressed="false">Staff</button>
+      <button type="button" data-t="details" aria-pressed="false">Details</button>
+      <button type="button" data-t="links" aria-pressed="false">Links</button>
+    </nav>
+
+    <!-- Overview -->
+    <section id="tHome" class="wrap" style="padding:0">
+      <section class="card" id="reqCard" hidden>
+        <div class="card-h"><h2>Account requests</h2><span class="pill" id="reqCount">0</span></div>
+        <ul class="list" id="reqList"></ul>
+      </section>
+      <div class="field"><label for="evSel">Event</label><select class="search" id="evSel"></select></div>
+      <div class="notice warm" id="evNote" hidden></div>
+      <div class="hero">
+        <div class="label">Tickets produced</div>
+        <div class="num" id="count">0</div>
+        <div class="perf"></div>
+        <div class="mini"><div><b id="miniIn">0</b><span>entered</span></div><div><b id="miniOut">0</b><span>not yet in</span></div><div><b id="miniLeft">-</b><span>seats left</span></div></div>
+      </div>
+      <section class="card"><div class="pad">
+        <div class="switch">
+          <div><b>Ticket issuing (all staff)</b><div class="hint" id="swHint"></div></div>
+          <button class="big-toggle off" id="btnToggle" type="button">OFF</button>
+        </div>
+      </div></section>
+      <section class="card"><div class="pad">
+        <b style="font-family:var(--display)">Link to give staff</b>
+        <div class="field"><input type="text" id="shareUrl" readonly aria-label="Public ticket link"></div>
+        <div class="btns"><button class="btn small" id="btnCopy" type="button">Copy link</button></div>
+        <span class="hint">Only staff you add on the Staff tab can make tickets. They open this link and tap Staff sign in. This admin page needs your Google sign in.</span>
+      </div></section>
+      <section class="card" id="catCard" hidden>
+        <div class="card-h"><h2>By ticket type</h2></div>
+        <ul class="list" id="catList"></ul>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Made by</h2><button class="link" id="btnRep" type="button">Download report</button></div>
+        <ul class="list" id="byList"></ul>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Latest ticket holders</h2><button class="link" id="seeAll" type="button">See all</button></div>
+        <ul class="list" id="recent"></ul>
+      </section>
+    </section>
+
+    <!-- Tickets -->
+    <section id="tList" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Ticket list</h1><p id="listSub"></p></div>
+      <div class="field"><label for="qBy">Created by</label><select class="search" id="qBy"></select></div>
+      <button class="btn small" id="btnCsv" type="button" style="align-self:flex-start">Download list for Excel (CSV)</button>
+      <input class="search" id="qList" type="search" placeholder="Search name or number" aria-label="Search tickets">
+      <section class="card"><ul class="list" id="listBody"></ul></section>
+    </section>
+
+    <!-- Entry -->
+    <section id="tEntry" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Handle entry</h1><p>Check a personal number or tick a name when the person walks in.</p></div>
+      <section class="card"><form class="pad" id="scForm" novalidate>
+        <div class="field"><label for="scCode">Personal number on the ticket</label>
+          <input type="text" id="scCode" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A7K2M"
+            style="min-height:60px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.8rem;letter-spacing:.14em;text-transform:uppercase;width:100%">
+          <span class="hint">It checks by itself once all 5 characters are typed.</span></div>
+        <div id="scResult" aria-live="polite"></div>
+      </form></section>
+      <div class="sum" aria-live="polite"><div class="in"><b id="sIn">0</b><span>Attended</span></div><div class="out"><b id="sOut">0</b><span>Not yet</span></div><div><b id="sAll">0</b><span>Tickets</span></div></div>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <input class="search" id="qEntry" type="search" placeholder="Search name or number" aria-label="Search people">
+      <div class="seg" id="seg"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="in" aria-pressed="false">Attended</button><button type="button" data-f="out" aria-pressed="false">Not yet</button></div>
+      <section class="card"><div class="list" id="entryBody"></div></section>
+    </section>
+
+    <!-- Staff -->
+    <section id="tStaff" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Staff</h1><p>Staff you add sign in with their own Google account at the staff page. They can create tickets, remove them and manage entry. Every ticket records who made it.</p></div>
+      <section class="card"><div class="pad">
+        <div class="switch">
+          <div><b>Staff access</b><div class="hint" id="stHint"></div></div>
+          <button class="big-toggle off" id="btnStaffToggle" type="button">OFF</button>
+        </div>
+      </div></section>
+      <section class="card"><div class="pad">
+        <b style="font-family:var(--display)">Link to give staff</b>
+        <div class="field"><input type="text" id="staffUrl" readonly aria-label="Staff page link"></div>
+        <div class="btns"><button class="btn small" id="btnCopyStaff" type="button">Copy link</button></div>
+      </div></section>
+      <section class="card">
+        <div class="card-h"><h2>Staff list</h2></div>
+        <form class="pad" id="fStaff" novalidate>
+          <div class="field"><label for="stEmail">Add a staff member's Google email</label><input type="text" id="stEmail" inputmode="email" autocomplete="off" autocapitalize="none" placeholder="name@gmail.com"></div>
+          <div class="err" id="stErr" role="alert"></div>
+          <button class="btn primary" type="submit" style="align-self:flex-start">Add staff</button>
+        </form>
+        <ul class="list" id="staffList"></ul>
+      </section>
+      <section class="card" id="staffEdit" hidden><form class="pad" id="fStaffEdit" novalidate>
+        <b style="font-family:var(--display)">Details for <span id="seWho"></span></b>
+        <p class="hint" style="margin:0">Leave a box empty to use the main event details. Ticket wording only changes tickets this person makes.</p>
+        <div class="field"><label for="seName">Name</label><input type="text" id="seName" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="sePhone">Phone number (printed as Contact on their tickets)</label><input type="tel" id="sePhone" maxlength="24" inputmode="tel"></div>
+        <div class="field"><label for="seTitle">Event title</label><input type="text" id="seTitle" maxlength="80"></div>
+        <div class="field"><label for="seDate">Event date</label><input type="date" id="seDate"></div>
+        <div class="field"><label for="seLoc">Location</label><input type="text" id="seLoc" maxlength="120"></div>
+        <div class="field"><label for="seQuote">Quote</label><input type="text" id="seQuote" maxlength="200"></div>
+        <div class="field"><label for="seBg">Ticket background image</label>
+          <img class="bgprev" id="seBgPrev" alt="Background preview" hidden>
+          <input type="file" id="seBg" accept="image/jpeg,image/png,image/webp">
+          <span class="hint">Optional. Empty uses the main background.</span>
+          <button class="btn small danger" type="button" id="seBgClear" hidden style="align-self:flex-start">Remove image</button></div>
+        <label class="hint" style="display:flex;gap:10px;align-items:center;font-size:1rem"><input type="checkbox" id="seAll" style="width:22px;height:22px"> Can see all tickets of the event, not only their own</label>
+        <div class="field"><label for="seUntil">Access until (last day)</label><input type="date" id="seUntil"><span class="hint">Empty means no end date. After this day they can only view, and see the subscribe message.</span></div>
+        <div class="field"><label for="seMax">Ticket limit</label><input type="text" id="seMax" inputmode="numeric" maxlength="6" placeholder="Empty means no limit"><span class="hint">Counts every ticket they make, including ones removed later.</span></div>
+        <div class="field"><label for="seSup">WhatsApp and Airtel number shown when they are switched off</label><input type="tel" id="seSup" maxlength="24" inputmode="tel" placeholder="Empty uses the main number"></div>
+        <div class="field"><label for="seFee">Amount to subscribe</label><input type="text" id="seFee" maxlength="30" placeholder="Empty uses the main amount"></div>
+        <div class="err" id="seErr" role="alert"></div>
+        <div class="btns"><button class="btn primary" type="submit">Save details</button><button class="btn" type="button" id="seCancel">Cancel</button></div>
+      </form></section>
+      <section class="card"><form class="pad" id="fSupport" novalidate>
+        <b style="font-family:var(--display)">Main message shown when staff are switched off</b>
+        <div class="field"><label for="supNum">WhatsApp and Airtel number</label><input type="tel" id="supNum" maxlength="24" inputmode="tel"></div>
+        <div class="field"><label for="supFee">Amount to subscribe</label><input type="text" id="supFee" maxlength="30"></div>
+        <div class="err" id="supErr" role="alert"></div>
+        <button class="btn primary" type="submit" style="align-self:flex-start">Save message</button>
+      </form></section>
+    </section>
+
+    <!-- Details -->
+    <section id="tDetails" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Event details</h1><p>These appear on tickets made after you save. A staff member can have their own details and background under Staff, Edit details.</p></div>
+      <section class="card"><form class="pad" id="fSettings" novalidate>
+        <div class="field"><label for="sTitle">Event title</label><input type="text" id="sTitle" maxlength="80"></div>
+        <div class="field"><label for="sDate">Event date</label><input type="date" id="sDate"></div>
+        <div class="field"><label for="sContact">Your contact number (printed on every ticket)</label><input type="tel" id="sContact" maxlength="24" inputmode="tel" placeholder="+256 7XX XXX XXX"></div>
+        <div class="field"><label for="sLoc">Location</label><input type="text" id="sLoc" maxlength="80"></div>
+        <div class="field"><label for="sQuote">Quote for the event</label><textarea id="sQuote" maxlength="140"></textarea></div>
+        <div class="field"><label for="sPrice">Note under the price on the sign-up page</label><input type="text" id="sPrice" maxlength="120" placeholder="e.g. per month, paid by Airtel Money"><span class="hint">The amount and number come from the pay message below on the Staff tab.</span></div>
+        <div class="field"><label for="sCats">Ticket types</label><input type="text" id="sCats" maxlength="120" placeholder="Regular, VIP, Student"><span class="hint">Separate with commas. Staff pick one when they make a ticket, and it is printed on the ticket. Empty means no types.</span></div>
+        <div class="field"><label for="sCap">Capacity</label><input type="text" id="sCap" inputmode="numeric" maxlength="6" placeholder="Empty means no limit"><span class="hint">Staff are stopped when this many tickets exist for the event.</span></div>
+        <div class="field"><label for="sBg">Ticket background image</label>
+          <img class="bgprev" id="bgPrev" alt="Ticket background preview" hidden>
+          <input type="file" id="sBg" accept="image/jpeg,image/png,image/webp">
+          <span class="hint">Optional. Without one, each ticket gets its own generated pattern.</span>
+          <button class="btn small danger" type="button" id="bgClear" hidden style="align-self:flex-start">Remove image</button></div>
+        <div class="err" id="sErr" role="alert"></div>
+        <button class="btn primary" type="submit">Save details</button>
+      </form></section>
+      <section class="card"><form class="pad" id="fNewEv" novalidate>
+        <b style="font-family:var(--display)">Start a new event</b>
+        <p class="hint" style="margin:0">Saves the current event and its tickets, then starts a fresh one with an empty guest list. Staff ticket counts go back to 0. Old tickets stay in the Event menu on the Overview.</p>
+        <div class="field"><label for="nvName">Name of the new event</label><input type="text" id="nvName" maxlength="80"></div>
+        <div class="err" id="nvErr" role="alert"></div>
+        <div class="btns" id="nvBtns"><button class="btn" type="submit">Start new event</button></div>
+      </form></section>
+      <section class="card"><div class="pad">
+        <b style="font-family:var(--display)">Backup</b>
+        <p class="hint" style="margin:0">Saves every ticket (including removed numbers), staff, events and settings to one file. Keep it somewhere safe.</p>
+        <button class="btn" id="btnBackup" type="button" style="align-self:flex-start">Download backup</button>
+      </div></section>
+    </section>
+
+    <!-- Links -->
+    <section id="tLinks" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Links</h1><p>All your links in one place. Copy them or open them from here.</p></div>
+      <section class="card"><ul class="list" id="linkList"></ul></section>
+      <section class="card"><form class="pad" id="fLink" novalidate>
+        <b style="font-family:var(--display)">Add a link</b>
+        <div class="field"><label for="lkName">Name</label><input type="text" id="lkName" maxlength="40" placeholder="e.g. Event poster"></div>
+        <div class="field"><label for="lkUrl">Address</label><input type="text" id="lkUrl" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="https://"></div>
+        <div class="err" id="lkErr" role="alert"></div>
+        <button class="btn primary" type="submit" style="align-self:flex-start">Save link</button>
+      </form></section>
+    </section>
+
+    <!-- ticket preview -->
+    <section class="card" id="pv" hidden><div class="pad">
+      <h2 id="pvTitle">Ticket</h2><img class="preview" id="tImg" alt="Ticket">
+      <div class="btns"><button class="btn primary" id="tDl" type="button">Download</button><button class="btn" id="tShare" type="button">Share image</button><a class="btn" id="tWa" href="#" target="_blank" rel="noopener">WhatsApp message</a><button class="btn" id="tClose" type="button">Close</button></div>
+      <span class="hint">Share image opens the share menu with the ticket picture. Choose WhatsApp, then the person. WhatsApp message sends only the text.</span>
+    </div></section>
+  </main>
+
+  <div class="foot"><span class="tm" id="tendoMark" aria-hidden="true"></span> Built by Tendo's Tech · © Tendoprosper Tech</div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module">
+import { configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, DEFAULTS, cleanSettings, cleanProfile, effCfg, isOn, expired, csvCell, downloadText, waShareUrl, PAGE, writeBatch, shareTicketImage, setupInstall, readImage, $, h, fmtDate, fmtTime, initials, plain, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+$("#logo").innerHTML = LOGO_SVG; setupInstall();
+const S = { tickets: [], retired: new Set(), cfg: { ...DEFAULTS }, tab: "home", filter: "all", q: { list: "", entry: "" }, confirm: "", pending: new Set(), unsub: [], by: "all", staff: [], confirmStaff: "", editStaff: "", all: [], raw: [], reqs: [], links: [], pendingSeBg: "", events: [], evSel: "", lim: { list: PAGE, entry: PAGE }, confirmNew: false };
+const msg = (t, warm) => { const m = $("#msg"); m.hidden = !t; m.className = "notice" + (warm ? " warm" : ""); m.textContent = t || ""; };
+const issued = (v) => (v && v.toDate ? v.toDate() : v ? new Date(v) : new Date());
+
+if (!configured) { msg(setupNotice()); }
+else {
+  const auth = getAuth(app);
+  $("#btnIn").addEventListener("click", async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { msg("Sign in did not finish. If it keeps failing, add this site's address under Authentication > Settings > Authorized domains in Firebase."); } });
+  $("#btnOut").addEventListener("click", () => signOut(auth));
+  onAuthStateChanged(auth, (u) => {
+    S.unsub.forEach((f) => f()); S.unsub = [];
+    $("#signin").hidden = !!u; $("#app").hidden = true; $("#btnOut").hidden = !u;
+    $("#who").textContent = u ? u.email : "Not signed in"; msg("");
+    if (u) start();
+  });
+}
+
+function start() {
+  let denied = false;
+  S.unsub.push(onSnapshot(collection(db, "tickets"), (snap) => {
+    const live = [], ret = new Set(), raw = [], legacy = [];
+    snap.docs.forEach((d) => { const v = d.data(); raw.push({ id: d.id, ...v });
+      if (v.removed === true) ret.add(d.id);
+      else { if (!v.ev) legacy.push(d.id); live.push({ code: d.id, name: String(v.name || "Unnamed"), issuedAt: issued(v.issuedAt), entered: v.entered === true, enteredAt: v.enteredAt || "", enteredBy: String(v.enteredBy || ""), by: String(v.by || ""), ev: String(v.ev || "main"), cat: String(v.cat || "") }); } });
+    S.all = live; S.raw = raw; S.retired = ret; S.ready = true; applyView(); $("#app").hidden = false; msg(""); renderSoon(); backfill(legacy);
+  }, (e) => {
+    denied = true; $("#app").hidden = true;
+    msg(e && e.code === "permission-denied" ? "This Google account is not the admin. Sign out and use the admin account, and check the email in firestore.rules." : "Could not load tickets. Check your connection.");
+  }));
+  S.unsub.push(onSnapshot(doc(db, "settings", "event"), (s) => { S.cfg = cleanSettings(s.exists() ? s.data() : {}); applyView(); $("#app").hidden = false; renderSoon(); }, () => {}));
+  let firstReq = true;
+  S.unsub.push(onSnapshot(collection(db, "requests"), (snap) => {
+    S.reqs = snap.docs.map((d) => { const v = d.data(); return { id: d.id, name: String(v.name || ""), phone: String(v.phone || ""), email: String(v.email || d.id), note: String(v.note || ""), at: issued(v.createdAt) }; }).sort((a, b) => b.at - a.at);
+    if (!firstReq && snap.docChanges().some((c) => c.type === "added")) toast("New account request");
+    firstReq = false; renderReqs();
+  }, () => {}));
+  S.unsub.push(onSnapshot(collection(db, "links"), (snap) => { S.links = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.addedAt || "").localeCompare(String(b.addedAt || ""))); renderLinks(); }, () => {}));
+  S.unsub.push(onSnapshot(collection(db, "events"), (snap) => { S.events = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.archivedAt || "").localeCompare(String(a.archivedAt || ""))); renderSoon(); }, () => {}));
+  S.unsub.push(onSnapshot(collection(db, "staff"), (snap) => { S.staff = snap.docs.map((d) => ({ ...cleanProfile(d.data()), email: d.id })).sort((a, b) => a.email.localeCompare(b.email)); renderSoon(); }, () => {}));
+}
+
+let rt = 0; const renderSoon = () => { if (!rt) rt = setTimeout(() => { rt = 0; render(); }, 40); };
+const curEv = () => S.evSel || S.cfg.evId;
+function applyView() { const ev = curEv(); S.tickets = S.all.filter((t) => t.ev === ev); }
+/** Tickets made before events existed get the "main" event, once, in small batches. */
+let backfilling = false;
+async function backfill(ids) {
+  if (backfilling || !ids.length) return; backfilling = true;
+  try { for (let i = 0; i < ids.length; i += 400) { const b = writeBatch(db); ids.slice(i, i + 400).forEach((id) => b.update(doc(db, "tickets", id), { ev: "main" })); await b.commit(); } } catch (e) {}
+  backfilling = false;
+}
+const evTitle = (id) => id === S.cfg.evId ? S.cfg.title : ((S.events.find((e) => e.id === id) || {}).title || "Earlier event");
+const toEvent = (id) => { S.evSel = id === S.cfg.evId ? "" : id; S.lim = { list: PAGE, entry: PAGE }; applyView(); render(); };
+
+/* ---------- render ---------- */
+const byNewest = (a, b) => b.issuedAt - a.issuedAt;
+const filterBy = (l, q) => { q = q.trim().toLowerCase(); return q ? l.filter((t) => (t.name + " " + t.code).toLowerCase().includes(q)) : l; };
+const empty = (t) => h("div", { class: "empty", text: t });
+function render() {
+  const T = S.tickets, inN = T.filter((t) => t.entered).length;
+  $("#count").textContent = S.ready ? T.length.toLocaleString() : "…"; $("#miniIn").textContent = inN; $("#miniOut").textContent = T.length - inN;
+  $("#miniLeft").textContent = S.cfg.capacity ? Math.max(0, S.cfg.capacity - T.length) : "-";
+  renderEvents(); renderCats();
+  const on = S.cfg.staffOpen; const b = $("#btnToggle"); b.textContent = on ? "ON" : "OFF"; b.className = "big-toggle " + (on ? "on" : "off");
+  b.setAttribute("aria-label", on ? "Issuing is on for all staff. Tap to stop" : "Issuing is off for all staff. Tap to start");
+  $("#swHint").textContent = on ? "Signed-in staff can make tickets. Tap to stop all of them." : "All staff are paused and see the subscribe message. Tap to start.";
+  $("#shareUrl").value = new URL("./", location.href).href;
+  ["home", "list", "entry", "staff", "details", "links"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
+  document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === S.tab)));
+  renderCreators(); renderRecent(); renderList(); renderEntry(); renderStaff();
+}
+function renderEvents() {
+  const sel = $("#evSel"), ids = [S.cfg.evId, ...S.events.filter((e) => e.id !== S.cfg.evId).map((e) => e.id)], sig = ids.join("|") + "|" + ids.map(evTitle).join("|");
+  if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(...ids.map((id) => h("option", { value: id, text: evTitle(id) + (id === S.cfg.evId ? " (current)" : "") }))); }
+  sel.value = curEv(); sel.parentElement.hidden = ids.length < 2;
+  const past = !!S.evSel; $("#evNote").hidden = !past; $("#evNote").textContent = past ? "You are looking at an earlier event. Staff only work on the current event." : "";
+}
+function renderCats() {
+  const m = new Map(); S.tickets.forEach((t) => { if (t.cat) m.set(t.cat, (m.get(t.cat) || 0) + 1); });
+  const ul = $("#catList"); ul.replaceChildren(); $("#catCard").hidden = !m.size;
+  [...m.entries()].sort((a, b) => b[1] - a[1]).forEach(([c, n]) => ul.append(h("li", { class: "row" }, h("div", { class: "who" }, h("strong", { text: c })), h("span", { class: "pill", text: n + (n === 1 ? " ticket" : " tickets") }))));
+}
+const more = (key, total, again) => total > S.lim[key] ? h("button", { class: "btn small", type: "button", style: "margin:10px auto", text: "Show more (" + (total - S.lim[key]) + " left)", onclick: () => { S.lim[key] += PAGE; again(); } }) : null;
+function renderRecent() {
+  const ul = $("#recent"); ul.replaceChildren(); const T = [...S.tickets].sort(byNewest).slice(0, 3); $("#seeAll").hidden = S.tickets.length <= 3;
+  if (!T.length) { ul.append(h("li", null, empty("No tickets yet."))); return; }
+  T.forEach((t) => ul.append(h("li", { class: "row" }, h("div", { class: "av", text: initials(t.name) }), h("div", { class: "who" }, h("strong", { text: t.name }), h("small", { text: fmtDate(t.issuedAt) })), h("span", { class: "pill" + (t.entered ? " in" : ""), text: t.entered ? "Entered" : "Not yet" }))));
+}
+function renderList() {
+  const body = $("#listBody"); body.replaceChildren(); $("#listSub").textContent = S.tickets.length + (S.tickets.length === 1 ? " ticket" : " tickets") + " produced";
+  let T = filterBy([...S.tickets].sort(byNewest), S.q.list);
+  if (S.by !== "all") T = T.filter((t) => t.by === (S.by === "public" ? "" : S.by));
+  if (!T.length) { body.append(h("li", null, empty(S.tickets.length ? "No match for that search." : "No tickets yet."))); return; }
+  const total = T.length; T = T.slice(0, S.lim.list);
+  T.forEach((t) => {
+    const acts = S.confirm === t.code
+      ? h("div", { class: "btns" }, h("span", { class: "hint", text: "Remove for good? This number can never be used again." }),
+          h("button", { class: "btn small danger", type: "button", text: "Yes, remove", onclick: () => removeTicket(t.code) }),
+          h("button", { class: "btn small", type: "button", text: "Keep", onclick: () => { S.confirm = ""; renderList(); } }))
+      : h("div", { class: "btns" }, h("button", { class: "btn small", type: "button", text: "View / download", onclick: () => showTicket(t) }),
+          h("button", { class: "btn small", type: "button", text: "Remove", "aria-label": "Remove ticket for " + t.name, onclick: () => { S.confirm = t.code; renderList(); } }));
+    body.append(h("li", { class: "row" }, h("div", { class: "av", text: initials(t.name) }), h("div", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }), "  ·  " + fmtDate(t.issuedAt) + "  ·  " + (t.by ? "by " + whoName(t.by) : "added by admin") + (t.cat ? "  ·  " + t.cat : ""))), acts));
+  });
+  const mb = more("list", total, renderList); if (mb) body.append(h("li", null, mb));
+}
+function renderEntry() {
+  const T = S.tickets, inN = T.filter((t) => t.entered).length, out = T.length - inN;
+  $("#sIn").textContent = inN; $("#sOut").textContent = out; $("#sAll").textContent = T.length; $("#bar").style.width = (T.length ? Math.round(inN / T.length * 100) : 0) + "%";
+  document.querySelectorAll("#seg button").forEach((b) => { const f = b.dataset.f; b.setAttribute("aria-pressed", String(f === S.filter)); b.textContent = (f === "all" ? "All (" + T.length : f === "in" ? "Attended (" + inN : "Not yet (" + out) + ")"; });
+  const body = $("#entryBody"); body.replaceChildren();
+  let L = [...T].sort((a, b) => a.name.localeCompare(b.name)); if (S.filter === "in") L = L.filter((t) => t.entered); if (S.filter === "out") L = L.filter((t) => !t.entered); L = filterBy(L, S.q.entry);
+  if (!L.length) { body.append(empty(T.length ? "No one matches." : "No tickets yet.")); return; }
+  const totalE = L.length; L = L.slice(0, S.lim.entry);
+  L.forEach((t) => {
+    const cb = h("input", { type: "checkbox", checked: t.entered, disabled: S.pending.has(t.code), "aria-label": "Mark " + t.name + " as entered" });
+    cb.addEventListener("change", () => setEntered(t.code, cb.checked));
+    body.append(h("label", { class: "entry-row" + (t.entered ? " in" : "") }, cb, h("span", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }))),
+      h("span", { class: "pill" + (t.entered ? " in" : ""), text: t.entered ? "In " + fmtTime(t.enteredAt) + (t.enteredBy ? " · " + whoName(t.enteredBy) : "") : "Not yet" })));
+  });
+  const mb = more("entry", totalE, renderEntry); if (mb) body.append(mb);
+}
+
+/* ---------- actions ---------- */
+async function setEntered(code, val) {
+  S.pending.add(code);
+  try { await updateDoc(doc(db, "tickets", code), { entered: val, enteredAt: val ? new Date().toISOString() : "", enteredBy: val ? "admin" : "" }); } catch (e) { toast("Could not update. Check your connection."); }
+  S.pending.delete(code); render();
+}
+async function removeTicket(code) {
+  S.confirm = "";
+  try { await setDoc(doc(db, "tickets", code), { removed: true, removedAt: new Date().toISOString() }); toast("Ticket removed"); } catch (e) { toast("Could not remove. Check your connection."); }
+  render();
+}
+$("#btnToggle").addEventListener("click", async () => {
+  const next = !S.cfg.staffOpen; $("#btnToggle").disabled = true;
+  try { await setDoc(doc(db, "settings", "event"), { staffOpen: next }, { merge: true }); toast(next ? "Issuing is ON" : "Issuing is OFF"); } catch (e) { toast("Could not change the switch."); }
+  $("#btnToggle").disabled = false;
+});
+$("#btnCopy").addEventListener("click", async () => { const el = $("#shareUrl"); try { await navigator.clipboard.writeText(el.value); toast("Link copied"); } catch (e) { el.select(); toast("Press copy on your keyboard"); } });
+$("#seeAll").addEventListener("click", () => { S.tab = "list"; render(); });
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.tab = b.dataset.t; if (S.tab === "details") fillDetails(); if (S.tab === "staff") fillSupport(); if (S.tab === "links") renderLinks(); render(); window.scrollTo(0, 0); });
+$("#qList").addEventListener("input", (e) => { S.q.list = e.target.value; S.lim.list = PAGE; renderList(); });
+$("#qEntry").addEventListener("input", (e) => { S.q.entry = e.target.value; S.lim.entry = PAGE; renderEntry(); });
+$("#evSel").addEventListener("change", (e) => toEvent(e.target.value));
+$("#seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.filter = b.dataset.f; renderEntry(); });
+
+/* ---------- check number ---------- */
+function scanMsg(kind, title, sub, extra) {
+  const col = kind === "ok" ? "var(--ok)" : kind === "warn" ? "var(--warn)" : "var(--danger)", bg = kind === "ok" ? "var(--ok-bg)" : "var(--surface-2)";
+  const box = $("#scResult"); box.replaceChildren();
+  box.append(h("div", { style: `border:2px solid ${col};background:${bg};border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px` },
+    h("strong", { style: `font-family:var(--display);font-size:1.3rem;color:${col}`, text: title }), sub ? h("div", { style: "font-size:1.1rem;font-weight:600;overflow-wrap:anywhere", text: sub }) : null, extra || null));
+}
+async function checkCode(raw) {
+  const p = plain(raw); $("#scCode").value = "";
+  if (!p) { scanMsg("bad", "Type the number", "Enter the personal number printed on the ticket."); return; }
+  const t = S.tickets.find((x) => plain(x.code) === p);
+  if (!t) { scanMsg("bad", "Not authorized", "No ticket has the number " + p + "."); return; }
+  const meta = h("small", { class: "code", text: t.code + "  ·  issued " + fmtDate(t.issuedAt) });
+  if (t.entered) { scanMsg("warn", "Already used", t.name, h("div", null, meta, h("div", { class: "hint", text: "Entered at " + fmtTime(t.enteredAt) + " on " + fmtDate(t.enteredAt) + "." }))); return; }
+  try { await updateDoc(doc(db, "tickets", t.code), { entered: true, enteredAt: new Date().toISOString(), enteredBy: "admin" }); }
+  catch (e) { scanMsg("warn", "Valid ticket, but not saved", t.name, h("div", { class: "hint", text: "Check your connection and try again." })); return; }
+  scanMsg("ok", "Authorized · marked as entered", t.name, h("div", null, meta, h("div", { class: "btns", style: "margin-top:8px" },
+    h("button", { class: "btn small", type: "button", text: "Undo", onclick: async () => { try { await updateDoc(doc(db, "tickets", t.code), { entered: false, enteredAt: "", enteredBy: "" }); scanMsg("warn", "Entry undone", t.name); } catch (e) { toast("Could not undo."); } } }))));
+}
+$("#scForm").addEventListener("submit", (e) => { e.preventDefault(); checkCode($("#scCode").value); });
+$("#scCode").addEventListener("input", (e) => { const p = plain(e.target.value); if (p.length < 5) return; if (!S.tickets.some((t) => { const c = plain(t.code); return c.length > p.length && c.startsWith(p); })) checkCode(e.target.value); });
+
+/* ---------- ticket preview ---------- */
+let cur = null;
+async function showTicket(t) {
+  $("#pv").hidden = false; $("#pvTitle").textContent = t.name; $("#tImg").removeAttribute("src");
+  const cfgT = effCfg(S.cfg, profOf(t.by)); $("#tWa").href = waShareUrl(t, cfgT);
+  try { const canvas = await renderTicket(t, cfgT); cur = { t, canvas }; $("#tImg").src = canvas.toDataURL("image/png"); $("#pv").scrollIntoView({ behavior: "smooth" }); } catch (e) { toast("The ticket image could not be drawn."); }
+}
+$("#tDl").addEventListener("click", () => cur && downloadTicket(cur.canvas, cur.t));
+$("#tShare").addEventListener("click", async () => { if (!cur) return; const ok = await shareTicketImage(cur.canvas, cur.t, effCfg(S.cfg, profOf(cur.t.by))); if (!ok) { downloadTicket(cur.canvas, cur.t); toast("Sharing is not available here. The image was downloaded, so attach it in WhatsApp."); } });
+$("#tClose").addEventListener("click", () => { $("#pv").hidden = true; });
+
+/* ---------- creators ---------- */
+function renderCreators() {
+  const m = new Map();
+  S.tickets.forEach((t) => { const g = m.get(t.by) || { by: t.by, n: 0, inN: 0 }; g.n++; if (t.entered) g.inN++; m.set(t.by, g); });
+  const groups = [...m.values()].sort((a, b) => b.n - a.n);
+  const ul = $("#byList"); ul.replaceChildren();
+  if (!groups.length) ul.append(h("li", null, empty("No tickets yet.")));
+  groups.forEach((g) => ul.append(h("li", { class: "row" }, h("div", { class: "av", text: g.by ? initials(g.by) : "P" }),
+    h("div", { class: "who" }, h("strong", { text: g.by ? whoName(g.by) : "Public link" }), h("small", { text: g.inN + " entered" })),
+    h("span", { class: "pill", text: g.n + (g.n === 1 ? " ticket" : " tickets") }))));
+  const sel = $("#qBy"), sig = S.tickets.length + "|" + groups.map((g) => g.by + ":" + g.n).join(",");
+  if (sel.dataset.sig !== sig) {
+    sel.dataset.sig = sig; sel.replaceChildren(h("option", { value: "all", text: "Everyone (" + S.tickets.length + ")" }));
+    groups.forEach((g) => sel.append(h("option", { value: g.by || "public", text: (g.by ? whoName(g.by) : "Public link") + " (" + g.n + ")" })));
+    if (![...sel.options].some((o) => o.value === S.by)) S.by = "all";
+    sel.value = S.by;
+  }
+}
+$("#qBy").addEventListener("change", (e) => { S.by = e.target.value; renderList(); });
+
+/* ---------- staff ---------- */
+const profOf = (by) => (by ? S.staff.find((p) => p.email === by) || null : null);
+const whoName = (by) => { const p = profOf(by); return p && p.name ? p.name : by === "admin" ? "admin" : by ? by.split("@")[0] : "public link"; };
+function renderStaff() {
+  const on = S.cfg.staffOpen, b = $("#btnStaffToggle");
+  b.textContent = on ? "ON" : "OFF"; b.className = "big-toggle " + (on ? "on" : "off");
+  b.setAttribute("aria-label", on ? "Staff access is on. Tap to switch it off" : "Staff access is off. Tap to switch it on");
+  $("#stHint").textContent = on ? "Staff can create tickets, remove them and manage entry. Tap to stop them." : "Staff see a message to contact you or pay. Tap to let them work.";
+  $("#staffUrl").value = new URL("staff.html", location.href).href;
+  const ul = $("#staffList"); ul.replaceChildren();
+  if (!S.staff.length) { ul.append(h("li", null, empty("No staff added yet."))); return; }
+  S.staff.forEach((p) => {
+    const acts = S.confirmStaff === p.email
+      ? h("div", { class: "btns" }, h("button", { class: "btn small danger", type: "button", text: "Yes, remove", onclick: () => removeStaff(p.email) }),
+          h("button", { class: "btn small", type: "button", text: "Keep", onclick: () => { S.confirmStaff = ""; renderStaff(); } }))
+      : h("div", { class: "btns" },
+          h("button", { class: "btn small" + (p.active ? "" : " primary"), type: "button", text: p.active ? "Switch off" : "Switch on", "aria-label": (p.active ? "Switch off " : "Switch on ") + p.email, onclick: () => setActive(p.email, !p.active) }),
+          h("button", { class: "btn small", type: "button", text: "Edit details", "aria-label": "Edit details for " + p.email, onclick: () => openStaffEdit(p.email) }),
+          h("button", { class: "btn small", type: "button", text: "Remove", "aria-label": "Remove " + p.email, onclick: () => { S.confirmStaff = p.email; renderStaff(); } }));
+    const made = S.tickets.filter((t) => t.by === p.email).length;
+    const lim = p.max ? " of " + p.max + " allowed" : "";
+    ul.append(h("li", { class: "row", style: "flex-wrap:wrap" }, h("div", { class: "av", text: initials(p.name || p.email) }),
+      h("div", { class: "who" }, h("strong", { text: p.name || p.email }),
+        h("small", { text: (p.name ? p.email + "  ·  " : "") + made + (made === 1 ? " ticket made" : " tickets made") + lim + (p.until ? "  ·  until " + fmtDate(p.until) : "") })),
+      h("span", { class: "pill" + (isOn(p) ? " in" : ""), text: isOn(p) ? "Active" : expired(p) ? "Ended" : "Off" }), acts));
+  });
+}
+async function setActive(email, on) {
+  try { await setDoc(doc(db, "staff", email), { active: on }, { merge: true }); toast(on ? "Switched on" : "Switched off. They can only view and see the subscribe message."); }
+  catch (e) { toast("Could not change. Check your connection."); }
+}
+function openStaffEdit(email) {
+  const p = profOf(email); if (!p) return; S.editStaff = email;
+  const set = (id, v) => { $("#" + id).value = v || ""; };
+  $("#seWho").textContent = p.email;
+  set("seName", p.name); set("sePhone", p.phone); set("seTitle", p.title); set("seDate", p.date); set("seLoc", p.location); set("seQuote", p.quote);
+  set("seUntil", p.until); $("#seAll").checked = p.seeAll; S.pendingSeBg = p.bg; $("#seBg").value = ""; seBgUI(); set("seMax", p.max || ""); set("seSup", p.supportNumber); set("seFee", p.fee); $("#seErr").textContent = "";
+  $("#staffEdit").hidden = false; $("#staffEdit").scrollIntoView({ behavior: "smooth" });
+}
+$("#seCancel").addEventListener("click", () => { S.editStaff = ""; $("#staffEdit").hidden = true; });
+$("#fStaffEdit").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = (id) => $("#" + id).value.trim(), phone = v("sePhone"), sup = v("seSup"), mx = v("seMax"), until = v("seUntil");
+  const okTel = (x) => !x || /^\+?[0-9][0-9 ()-]{6,18}$/.test(x);
+  if (!okTel(phone) || !okTel(sup)) { $("#seErr").textContent = "Enter phone numbers like +256 7XX XXX XXX, or leave them empty."; return; }
+  if (mx && !/^[0-9]{1,6}$/.test(mx)) { $("#seErr").textContent = "The limit must be a whole number, or empty for no limit."; return; }
+  try {
+    await setDoc(doc(db, "staff", S.editStaff), { name: v("seName"), phone, title: v("seTitle"), date: v("seDate"), location: v("seLoc"), quote: v("seQuote"), max: mx ? Number(mx) : 0, supportNumber: sup, fee: v("seFee"), until, seeAll: $("#seAll").checked, bg: S.pendingSeBg || "", untilTs: until ? new Date(until + "T23:59:59+03:00") : null }, { merge: true });
+    toast("Details saved"); S.editStaff = ""; $("#staffEdit").hidden = true;
+  } catch (err) { $("#seErr").textContent = "Could not save. Check your connection."; }
+});
+async function removeStaff(email) {
+  S.confirmStaff = "";
+  try { await deleteDoc(doc(db, "staff", email)); toast("Staff removed"); } catch (e) { toast("Could not remove. Check your connection."); }
+  render();
+}
+$("#btnStaffToggle").addEventListener("click", async () => {
+  const next = !S.cfg.staffOpen, b = $("#btnStaffToggle"); b.disabled = true;
+  try { await setDoc(doc(db, "settings", "event"), { staffOpen: next }, { merge: true }); toast(next ? "Staff access is ON" : "Staff access is OFF"); } catch (e) { toast("Could not change the switch."); }
+  b.disabled = false;
+});
+$("#btnCopyStaff").addEventListener("click", async () => { const el = $("#staffUrl"); try { await navigator.clipboard.writeText(el.value); toast("Link copied"); } catch (e) { el.select(); toast("Press copy on your keyboard"); } });
+$("#fStaff").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("#stEmail").value.trim().toLowerCase();
+  if (!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)) { $("#stErr").textContent = "Enter a valid email address."; return; }
+  if (S.staff.some((p) => p.email === email)) { $("#stErr").textContent = "That email is already added."; return; }
+  try { await setDoc(doc(db, "staff", email), { email, addedAt: new Date().toISOString(), active: true, made: 0 }); $("#stEmail").value = ""; $("#stErr").textContent = ""; toast("Staff added"); }
+  catch (err) { $("#stErr").textContent = "Could not add. Check your connection."; }
+});
+function fillSupport() { $("#supNum").value = S.cfg.supportNumber; $("#supFee").value = S.cfg.staffFee; $("#supErr").textContent = ""; }
+$("#fSupport").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const n = $("#supNum").value.trim(), f = $("#supFee").value.trim();
+  if (!/^\+?[0-9][0-9 ()-]{6,18}$/.test(n)) { $("#supErr").textContent = "Enter a valid phone number, for example +256 7XX XXX XXX."; return; }
+  try { await setDoc(doc(db, "settings", "event"), { supportNumber: n, staffFee: f || "UGX 40,000" }, { merge: true }); $("#supErr").textContent = ""; toast("Message saved"); }
+  catch (err) { $("#supErr").textContent = "Could not save. Check your connection."; }
+});
+
+/* ---------- details ---------- */
+let pendingBg = "";
+const bgUI = () => { $("#bgPrev").hidden = !pendingBg; if (pendingBg) $("#bgPrev").src = pendingBg; $("#bgClear").hidden = !pendingBg; };
+function fillDetails() { const c = S.cfg; $("#sTitle").value = c.title; $("#sDate").value = c.date; $("#sLoc").value = c.location; $("#sContact").value = c.contact; $("#sQuote").value = c.quote; $("#sPrice").value = c.pricingNote; $("#sCats").value = c.cats.join(", "); $("#sCap").value = c.capacity || ""; $("#sErr").textContent = ""; $("#sBg").value = ""; pendingBg = c.bg; bgUI(); }
+$("#bgClear").addEventListener("click", () => { pendingBg = ""; $("#sBg").value = ""; bgUI(); });
+$("#sBg").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return; const fr = new FileReader();
+  fr.onload = () => { const im = new Image(); im.onload = () => {
+    const cw = 1000, ch = Math.round(cw * 720 / 1600), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+    const s = Math.max(cw / im.width, ch / im.height); cv.getContext("2d").drawImage(im, (cw - im.width * s) / 2, (ch - im.height * s) / 2, im.width * s, im.height * s);
+    let out = ""; for (const q of [.8, .65, .5, .4]) { out = cv.toDataURL("image/jpeg", q); if (out.length < 400000) break; }
+    if (out.length >= 400000) { $("#sErr").textContent = "That image is too detailed. Try a smaller or simpler picture."; return; }
+    pendingBg = out; $("#sErr").textContent = ""; bgUI(); };
+    im.onerror = () => { $("#sErr").textContent = "That file could not be read as an image."; }; im.src = fr.result; };
+  fr.readAsDataURL(f);
+});
+$("#fSettings").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try { await setDoc(doc(db, "settings", "event"), { title: $("#sTitle").value.trim() || DEFAULTS.title, date: $("#sDate").value, location: $("#sLoc").value.trim(), contact: $("#sContact").value.trim(), quote: $("#sQuote").value.trim(), bg: pendingBg || "", pricingNote: $("#sPrice").value.trim(), cats: $("#sCats").value.split(",").map((c) => c.trim().slice(0, 20)).filter(Boolean).slice(0, 8), capacity: Math.max(0, parseInt($("#sCap").value, 10) || 0) }, { merge: true }); toast("Event details saved"); }
+  catch (err) { $("#sErr").textContent = "Could not save. Check your connection."; }
+});
+
+/* ---------- exports ---------- */
+const stamp = () => new Date().toISOString().slice(0, 10);
+const evFile = () => evTitle(curEv()).replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 30) || "event";
+const iso = (d) => (d instanceof Date && !isNaN(d) ? d.toISOString() : "");
+$("#btnCsv").addEventListener("click", () => {
+  let T = [...S.tickets].sort(byNewest); if (S.by !== "all") T = T.filter((t) => t.by === (S.by === "public" ? "" : S.by));
+  const rows = [["Number", "Name", "Type", "Created by", "Creator email", "Issued", "Entered", "Entered at", "Entered by"]];
+  T.forEach((t) => rows.push([t.code, t.name, t.cat, t.by ? whoName(t.by) : "admin", t.by, iso(t.issuedAt), t.entered ? "Yes" : "No", t.enteredAt, t.enteredBy ? whoName(t.enteredBy) : ""]));
+  downloadText("Guest-list-" + evFile() + "-" + stamp() + ".csv", rows.map((r) => r.map(csvCell).join(",")).join("\r\n"), "text/csv"); toast("Guest list downloaded");
+});
+$("#btnRep").addEventListener("click", () => {
+  const m = new Map(); S.tickets.forEach((t) => { const g = m.get(t.by) || { made: 0, inN: 0, last: null }; g.made++; if (t.entered) g.inN++; if (!g.last || t.issuedAt > g.last) g.last = t.issuedAt; m.set(t.by, g); });
+  S.staff.forEach((p) => { if (!m.has(p.email)) m.set(p.email, { made: 0, inN: 0, last: null }); });
+  const rows = [["Name", "Email", "Tickets made", "Of them entered", "Ticket limit", "Access", "Access until", "Last ticket"]];
+  [...m.entries()].sort((a, b) => b[1].made - a[1].made).forEach(([by, g]) => { const p = profOf(by);
+    rows.push([by ? whoName(by) : "Added by admin", by, g.made, g.inN, p && p.max ? p.max : "", p ? (isOn(p) ? "Active" : expired(p) ? "Ended" : "Off") : "", p ? p.until : "", iso(g.last)]); });
+  downloadText("Staff-report-" + evFile() + "-" + stamp() + ".csv", rows.map((r) => r.map(csvCell).join(",")).join("\r\n"), "text/csv"); toast("Report downloaded");
+});
+$("#btnBackup").addEventListener("click", () => {
+  const data = { savedAt: new Date().toISOString(), settings: S.cfg, staff: S.staff, events: S.events, tickets: S.raw };
+  const json = JSON.stringify(data, (k, v) => (v && typeof v === "object" && typeof v.toDate === "function" ? v.toDate().toISOString() : v), 2);
+  downloadText("Tendo-Tickets-backup-" + stamp() + ".json", json, "application/json"); toast("Backup downloaded");
+});
+
+/* ---------- new event ---------- */
+function nvButtons() {
+  const b = $("#nvBtns"); b.replaceChildren();
+  if (!S.confirmNew) { b.append(h("button", { class: "btn", type: "submit", text: "Start new event" })); return; }
+  b.append(h("button", { class: "btn small danger", type: "button", text: "Yes, start it", onclick: startNewEvent }), h("button", { class: "btn small", type: "button", text: "Cancel", onclick: () => { S.confirmNew = false; nvButtons(); } }));
+}
+$("#fNewEv").addEventListener("submit", (e) => {
+  e.preventDefault(); const n = $("#nvName").value.trim();
+  if (n.length < 2) { $("#nvErr").textContent = "Enter a name for the new event."; return; }
+  $("#nvErr").textContent = 'This closes "' + S.cfg.title + '" and starts "' + n + '" with an empty guest list. Staff counts go back to 0.'; S.confirmNew = true; nvButtons();
+});
+async function startNewEvent() {
+  const n = $("#nvName").value.trim(), old = S.cfg, id = "e" + Date.now().toString(36);
+  try {
+    await setDoc(doc(db, "events", old.evId), { title: old.title, date: old.date, location: old.location, archivedAt: new Date().toISOString() });
+    const b = writeBatch(db);
+    b.set(doc(db, "settings", "event"), { evId: id, title: n, date: "", location: "", quote: "" }, { merge: true });
+    S.staff.forEach((p) => b.set(doc(db, "staff", p.email), { made: 0 }, { merge: true }));
+    await b.commit();
+    S.evSel = ""; S.confirmNew = false; $("#nvName").value = ""; $("#nvErr").textContent = ""; nvButtons(); toast("New event started. Add its date and location above."); fillDetails(); S.tab = "details"; render();
+  } catch (e) { $("#nvErr").textContent = "Could not start the new event. Check your connection."; S.confirmNew = false; nvButtons(); }
+}
+
+/* ---------- staff background ---------- */
+function seBgUI() { $("#seBgPrev").hidden = !S.pendingSeBg; if (S.pendingSeBg) $("#seBgPrev").src = S.pendingSeBg; $("#seBgClear").hidden = !S.pendingSeBg; }
+$("#seBgClear").addEventListener("click", () => { S.pendingSeBg = ""; $("#seBg").value = ""; seBgUI(); });
+$("#seBg").addEventListener("change", async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try { S.pendingSeBg = await readImage(f, 800, 250000); $("#seErr").textContent = ""; seBgUI(); }
+  catch (err) { $("#seErr").textContent = err.message === "big" ? "That image is too detailed. Try a smaller or simpler picture." : "That file could not be read as an image."; }
+});
+
+/* ---------- links ---------- */
+function linkRow(label, url, onRemove) {
+  const copy = h("button", { class: "btn small", type: "button", text: "Copy", "aria-label": "Copy " + label, onclick: async () => { try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { toast("Press and hold the address to copy it"); } } });
+  const open = h("a", { class: "btn small", href: url, target: "_blank", rel: "noopener", text: "Open" });
+  return h("li", { class: "row", style: "flex-wrap:wrap" }, h("div", { class: "who", style: "flex:1 1 100%" }, h("strong", { text: label, style: "white-space:normal" }), h("small", { text: url, style: "white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;user-select:all" })),
+    h("div", { class: "btns" }, copy, open, onRemove ? h("button", { class: "btn small danger", type: "button", text: "Remove", "aria-label": "Remove " + label, onclick: onRemove }) : null));
+}
+function renderLinks() {
+  const ul = $("#linkList"); ul.replaceChildren();
+  ul.append(linkRow("Admin page (only you)", new URL("admin.html", location.href).href));
+  ul.append(linkRow("Staff page and main link", new URL("staff.html", location.href).href));
+  S.links.forEach((l) => ul.append(linkRow(String(l.label || "Link"), String(l.url || ""), async () => { try { await deleteDoc(doc(db, "links", l.id)); toast("Link removed"); } catch (e) { toast("Could not remove. Check your connection."); } })));
+}
+$("#fLink").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const label = $("#lkName").value.trim(); let url = $("#lkUrl").value.trim();
+  if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+  if (!label) { $("#lkErr").textContent = "Give the link a name."; return; }
+  try { new URL(url); } catch (err) { $("#lkErr").textContent = "Enter a valid address, for example https://example.com"; return; }
+  try { await setDoc(doc(db, "links", "l" + Date.now().toString(36)), { label, url, addedAt: new Date().toISOString() }); $("#lkName").value = ""; $("#lkUrl").value = ""; $("#lkErr").textContent = ""; toast("Link saved"); }
+  catch (err) { $("#lkErr").textContent = "Could not save. Check your connection."; }
+});
+
+/* ---------- account requests ---------- */
+function renderReqs() {
+  const ul = $("#reqList"); ul.replaceChildren(); $("#reqCard").hidden = !S.reqs.length; $("#reqCount").textContent = S.reqs.length;
+  S.reqs.forEach((r) => {
+    const wa = "https://wa.me/" + r.phone.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + r.name + ", this is Tixora about your account request.");
+    ul.append(h("li", { class: "row", style: "flex-wrap:wrap;align-items:flex-start" },
+      h("div", { class: "who", style: "flex:1 1 100%" }, h("strong", { text: r.name, style: "white-space:normal" }),
+        h("small", { text: r.phone + "  ·  " + r.email + "  ·  " + fmtDate(r.at), style: "white-space:normal;overflow-wrap:anywhere" }), r.note ? h("small", { text: "“" + r.note + "”", style: "white-space:normal" }) : null),
+      h("div", { class: "btns" },
+        h("button", { class: "btn small primary", type: "button", text: "Add as staff", "aria-label": "Add " + r.name + " as staff", onclick: () => addFromRequest(r) }),
+        h("a", { class: "btn small", href: wa, target: "_blank", rel: "noopener", text: "WhatsApp" }),
+        h("button", { class: "btn small", type: "button", text: "Dismiss", "aria-label": "Dismiss request from " + r.name, onclick: () => dismissReq(r) }))));
+  });
+}
+async function addFromRequest(r) {
+  const email = r.email.toLowerCase();
+  try {
+    const b = writeBatch(db);
+    b.set(doc(db, "staff", email), { email, name: r.name, phone: r.phone, addedAt: new Date().toISOString(), active: true, made: 0 }, { merge: true });
+    b.delete(doc(db, "requests", r.id)); await b.commit();
+    toast(r.name + " added as staff" + (S.cfg.staffOpen ? "." : ". Staff access is OFF, so switch it on."));
+  } catch (e) { toast("Could not add. Check your connection."); }
+}
+async function dismissReq(r) { try { await deleteDoc(doc(db, "requests", r.id)); toast("Request dismissed"); } catch (e) { toast("Could not dismiss. Check your connection."); } }
+
+try { $("#tendoMark").innerHTML = TENDO_SVG("currentColor"); } catch (e) {}
+</script>
+</body>
+</html>

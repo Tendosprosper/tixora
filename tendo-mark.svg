@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 120 214" fill="#0E3B43" role="img" aria-label="Tendo's Tech">
+  <path d="M60 21C57 10 33 15 35 7 37 1 52 0 78 -1" fill="none" stroke="#0E3B43" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M8 64C20 33 42 22 60 22s40 11 52 42c-9-9-17-9-26-1-8-8-18-8-26 0-8-8-18-8-26 0-9-8-17-8-26 1z"/>
+  <rect x="54" y="62" width="12" height="26" rx="1.5"/>
+  <path d="M24 96h72v8H37v6h44v8H37v6h59v8H24z"/>
+  <path d="M24 134h13v32H24zM83 134h13v32H83zM24 134h14l58 32H82z"/>
+  <path fill-rule="evenodd" d="M24 172h15c9 0 15 7 15 16s-6 16-15 16H24zM36 181v14h3c3 0 5-3 5-7s-2-7-5-7z"/>
+  <path fill-rule="evenodd" d="M79 172a16 16 0 1 0 .01 0zM79 181a7 7 0 1 1-.01 0z"/>
+</svg>

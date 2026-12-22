@@ -1,0 +1,130 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Replace with the Google email you will sign in with on admin.html
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'tendoprosper28@gmail.com';
+    }
+
+    // A staff member is a signed-in Google account the admin added on the Staff tab,
+    // and only while the admin has Staff access switched ON. They can always view.
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/staff/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/settings/event).data.get('staffOpen', false) == true;
+    }
+
+    // Staff who have not been switched off individually and whose "access until" date has not passed.
+    // Only these can create, tick or remove.
+    function isActiveStaff() {
+      return isStaff()
+        && get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('active', true) == true
+        && (get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('untilTs', null) == null
+            || request.time < get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.untilTs);
+    }
+
+    function validNewTicket(code) {
+      return code.matches('^[A-Z2-9]{5}$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.issuedAt == request.time
+        && request.resource.data.entered == false
+        && request.resource.data.enteredAt == '';
+    }
+
+    // Event details, the public ON/OFF switch and the staff switch.
+    // Everyone can read, only the admin can change.
+    match /settings/event {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Account requests from the landing page. Anyone can send one (one per email), only the admin can read or remove them.
+    match /requests/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'note', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'phone', 'email', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[+]?[0-9][0-9 ()-]{6,18}$')
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && request.resource.data.email == id
+        && id == id.lower()
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 200))
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Saved links shown on the admin Links tab. Admin only.
+    match /links/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Past events (archived details). Admin only.
+    match /events/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Admin manages everything. A staff member can read only their own profile,
+    // and can only add 1 to their own ticket counter, and only while active.
+    match /staff/{email} {
+      allow read: if isAdmin()
+        || (request.auth != null && request.auth.token.email_verified == true
+            && request.auth.token.email.lower() == email);
+      allow write: if isAdmin();
+      allow update: if isActiveStaff()
+        && request.auth.token.email.lower() == email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['made'])
+        && request.resource.data.made == resource.data.get('made', 0) + 1;
+    }
+
+    // Tickets.
+    // Visitors cannot create tickets. Staff can read, create, tick entry and remove (never edit names or dates).
+    // A removed ticket stays as a hidden record, so its number can never be created again.
+    match /tickets/{code} {
+      // Staff see only the tickets they made, unless the admin ticked "can see all tickets" for them.
+      allow read: if isAdmin() || (isStaff() && (
+        get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('seeAll', false) == true
+        || resource.data.by == request.auth.token.email.lower()));
+      allow delete: if isAdmin();
+      // A staff ticket has name, issuedAt, entered, enteredAt and "by" (the staff member's own email).
+      // Only the admin or active staff can create tickets. There is no public creation.
+      allow create: if isAdmin() || (validNewTicket(code) && (
+        (isActiveStaff()
+          && request.resource.data.keys().hasOnly(['name', 'issuedAt', 'entered', 'enteredAt', 'by', 'ev', 'cat'])
+          && 'by' in request.resource.data
+          && 'ev' in request.resource.data
+          && request.resource.data.ev == get(/databases/$(database)/documents/settings/event).data.get('evId', 'main')
+          && (!('cat' in request.resource.data) || (request.resource.data.cat is string && request.resource.data.cat.size() <= 20))
+          && request.resource.data.by == request.auth.token.email.lower()
+          // Ticket limit: the same save must raise the staff counter by 1, and never past the limit.
+          && getAfter(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('made', 0)
+             == get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('made', 0) + 1
+          && (get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('max', 0) == 0
+              || getAfter(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('made', 0)
+                 <= get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.get('max', 0)))
+      ));
+      allow update: if isAdmin() || (
+        isActiveStaff()
+        && !('removed' in resource.data)
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['entered', 'enteredAt', 'enteredBy'])
+            && request.resource.data.entered is bool
+            && request.resource.data.enteredAt is string
+            && (request.resource.data.get('enteredBy', '') == ''
+                || request.resource.data.get('enteredBy', '') == request.auth.token.email.lower()))
+          || (request.resource.data.keys().hasOnly(['removed', 'removedAt'])
+            && request.resource.data.removed == true
+            && request.resource.data.removedAt is string)
+        )
+      );
+    }
+  }
+}

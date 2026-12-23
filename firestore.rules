@@ -47,6 +47,17 @@ service cloud.firestore {
     // Account requests from the landing page. Anyone can send one (one per email), only the admin can read or remove them.
     match /requests/{id} {
       allow read, update, delete: if isAdmin();
+      // A person who signs in with Google but is not staff leaves a request with their own verified email.
+      allow create: if request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == id
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'note', 'createdAt'])
+        && request.resource.data.keys().hasAll(['name', 'email', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 60
+        && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.matches('^([+]?[0-9][0-9 ()-]{6,18})?$')))
+        && request.resource.data.email == id
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 200))
+        && request.resource.data.createdAt == request.time;
       allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'note', 'createdAt'])
         && request.resource.data.keys().hasAll(['name', 'phone', 'email', 'createdAt'])
         && request.resource.data.name is string
@@ -83,6 +94,15 @@ service cloud.firestore {
         && request.auth.token.email.lower() == email
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['made'])
         && request.resource.data.made == resource.data.get('made', 0) + 1;
+      // A staff member may edit only their own event wording and picture. Design, colours, limits and switches stay with the admin.
+      allow update: if isActiveStaff()
+        && request.auth.token.email.lower() == email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'date', 'phone', 'bg'])
+        && request.resource.data.get('title', '') is string && request.resource.data.get('title', '').size() <= 80
+        && request.resource.data.get('date', '') is string && request.resource.data.get('date', '').size() <= 10
+        && request.resource.data.get('phone', '') is string
+        && request.resource.data.get('phone', '').matches('^([+]?[0-9][0-9 ()-]{6,18})?$')
+        && request.resource.data.get('bg', '') is string && request.resource.data.get('bg', '').size() <= 400000;
     }
 
     // Tickets.

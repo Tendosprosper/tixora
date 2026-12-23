@@ -6,7 +6,7 @@
 <title>Tixora Admin</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest-admin.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEc0lEQVR4XsWXf2hVZRjHP+85597du+2uzc2ZPzBHm5Spi6CYEjHRmimLtrAcldDWFqYmRKMfaMvAShoZig0jCDFB/7BJghgR2AKd/ZBltkXhb6dNnVPvbvfHuee88Z7b1j33bhKWu1843Hufc97n+T7f93me9x7BCJBSypHs/xVCCJHqw2W4VYHTgiYR0YZujlVwheRYDoGxDJ6a8LACmYLIRPbJyLgCGSdgJMsRjkR5bXMb7Qc6iITD2Pa/Gwe2lE4/j9DmaJrA5/dTU/kQ761ajt+X5doCVw2seLeVHV9+jYybo9ake0YJJJIsj4e4ZWHb9qjrNI+Xp6vms+X1V0YnMH7eQsx4nLhlpwRKQBMCTUvsmvpUv8PRKPfcWUJf/wBXrl3DMIy0tQllJIZucPnAfhcB1xboQidOnPzcXJSmuqY5iy0rkVnUNIlEo44tGAop0VG+1eAeUkZpomzJu6fuKZuh6WkKuQhEpU0gN4+ju7aRnxcgFA47ivizfGR5PbRu20HzB5vx+3282dTAnPKZNLSsd55RpDQBYTsRPPvv8lZVpOyWFFh6es27CKx57ln2fXuI5k1tmJEwTUtqmVs+i7UfbXUk/v3MObL9PkeRR+Y8QMXsmRQW3EY0ZjoZBi2YnSfwa5KuIBgCPBrYmk55SQm1CyrTz4XUQRSNxZjXtJLOjoN83PoODTXVTFtcw5kfu6C4mMKiQoKDg+i6zh2TJnL87DnunV7K8b4rrCoK8kapgVdAe5+kvkc6wStm3M3eTe/j9XjSCLg0UcGzvF5amurRiwqdbJW0s0tLeevttTy5qIr+votMmzyJl5+p4/bCcQjLImILZuRCS4nAC8QtqJkseHyCTtDWeGnpE05w5T8Vri0YguqC5LY6feEPVtYtoeWFBgYGrrJ+9YuUTy/jvqXLVDs4rXizcCmgso+ZJlt27UbY/7SiZdvUrm7mh+5f2df2IWVTp1D5/HJ+OXESj9eLT0i6Q7DupETlaOjQ3ivZ02cR0Gw27dzt+FX+U+EisPGzncxvXMXh7h6wLDXanOcD2dn8eeky+w92Yug6PSdO0Xn0GAWBgDN8VP6q6hWB+w9LKr6zqTsmMW3QbIvO7h7Hr/KfClcRjn+4mmg4gqFBzLSYOnECxeMKOPTTzzz64Fz2bNzgkFg4t4JPPv+CxnXrycnO4a6SqU6XXAteJyb0Udswy+/j0ld7Rz8NdctGExLLlhiGzqnzF/jm+yNOtW9d8yodR7pY1LiCDZ9up76mmmWPLSYcGhyejqr//Rrk6GruJS4FZVd+lf8bKlBUuZC4FXcmnJpeatwqifMDAfJyc+i9eAlTVbIQTJlQ7NxXbTirrJS+/is3NYpdNfBU1QLQPYl9lRJL1QFweeAqv506jWmaaIaB0DRO9p7n+Nlep73U9+uh0DBhtTb5cg4p3ZPwnwJXDdzoOFbzIPkkHDp6le1/O44zgYz/I8o8gZFel8YKKnbmFVDZZkKFoZjDCowlieRYaa/LCrfqbWmkJP8CyysXhu18dPoAAAAASUVORK5CYII=">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -147,13 +147,14 @@
         <div class="field"><label for="sePhone">Phone number (printed as Contact on their tickets)</label><input type="tel" id="sePhone" maxlength="24" inputmode="tel"></div>
         <div class="field"><label for="seTitle">Event title</label><input type="text" id="seTitle" maxlength="80"></div>
         <div class="field"><label for="seDate">Event date</label><input type="date" id="seDate"></div>
-        <div class="field"><label for="seLoc">Location</label><input type="text" id="seLoc" maxlength="120"></div>
-        <div class="field"><label for="seQuote">Quote</label><input type="text" id="seQuote" maxlength="200"></div>
+        <div class="field"><label for="seLoc">Location (WhatsApp message only)</label><input type="text" id="seLoc" maxlength="120"></div>
+        <div class="field"><label for="seQuote">Quote (not printed any more)</label><input type="text" id="seQuote" maxlength="200"></div>
         <div class="field"><label for="seBg">Ticket background image</label>
           <img class="bgprev" id="seBgPrev" alt="Background preview" hidden>
           <input type="file" id="seBg" accept="image/jpeg,image/png,image/webp">
           <span class="hint">Optional. Empty uses the main background.</span>
           <button class="btn small danger" type="button" id="seBgClear" hidden style="align-self:flex-start">Remove image</button></div>
+        <div class="field"><label>Ticket design and colours</label><div id="seDesign"></div><span class="hint">Only you choose the design and colours. This person can change their title, date, phone number and picture.</span></div>
         <label class="hint" style="display:flex;gap:10px;align-items:center;font-size:1rem"><input type="checkbox" id="seAll" style="width:22px;height:22px"> Can see all tickets of the event, not only their own</label>
         <div class="field"><label for="seUntil">Access until (last day)</label><input type="date" id="seUntil"><span class="hint">Empty means no end date. After this day they can only view, and see the subscribe message.</span></div>
         <div class="field"><label for="seMax">Ticket limit</label><input type="text" id="seMax" inputmode="numeric" maxlength="6" placeholder="Empty means no limit"><span class="hint">Counts every ticket they make, including ones removed later.</span></div>
@@ -178,8 +179,8 @@
         <div class="field"><label for="sTitle">Event title</label><input type="text" id="sTitle" maxlength="80"></div>
         <div class="field"><label for="sDate">Event date</label><input type="date" id="sDate"></div>
         <div class="field"><label for="sContact">Your contact number (printed on every ticket)</label><input type="tel" id="sContact" maxlength="24" inputmode="tel" placeholder="+256 7XX XXX XXX"></div>
-        <div class="field"><label for="sLoc">Location</label><input type="text" id="sLoc" maxlength="80"></div>
-        <div class="field"><label for="sQuote">Quote for the event</label><textarea id="sQuote" maxlength="140"></textarea></div>
+        <div class="field"><label for="sLoc">Location (used in the WhatsApp message, not printed on the ticket)</label><input type="text" id="sLoc" maxlength="80"></div>
+        <div class="field"><label for="sQuote">Quote (no longer printed on tickets)</label><textarea id="sQuote" maxlength="140"></textarea></div>
         <div class="field"><label for="sPrice">Note under the price on the sign-up page</label><input type="text" id="sPrice" maxlength="120" placeholder="e.g. per month, paid by Airtel Money"><span class="hint">The amount and number come from the pay message below on the Staff tab.</span></div>
         <div class="field"><label for="sCats">Ticket types</label><input type="text" id="sCats" maxlength="120" placeholder="Regular, VIP, Student"><span class="hint">Separate with commas. Staff pick one when they make a ticket, and it is printed on the ticket. Empty means no types.</span></div>
         <div class="field"><label for="sCap">Capacity</label><input type="text" id="sCap" inputmode="numeric" maxlength="6" placeholder="Empty means no limit"><span class="hint">Staff are stopped when this many tickets exist for the event.</span></div>
@@ -188,6 +189,7 @@
           <input type="file" id="sBg" accept="image/jpeg,image/png,image/webp">
           <span class="hint">Optional. Without one, each ticket gets its own generated pattern.</span>
           <button class="btn small danger" type="button" id="bgClear" hidden style="align-self:flex-start">Remove image</button></div>
+        <div class="field"><label>Your ticket design and colours</label><div id="sDesign"></div><span class="hint">Used for your own tickets, and for any staff member you have not given a design of their own.</span></div>
         <div class="err" id="sErr" role="alert"></div>
         <button class="btn primary" type="submit">Save details</button>
       </form></section>
@@ -231,7 +233,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, DEFAULTS, cleanSettings, cleanProfile, effCfg, isOn, expired, csvCell, downloadText, waShareUrl, PAGE, writeBatch, shareTicketImage, setupInstall, readImage, $, h, fmtDate, fmtTime, initials, plain, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
+import { designPicker, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, DEFAULTS, cleanSettings, cleanProfile, effCfg, isOn, expired, csvCell, downloadText, waShareUrl, PAGE, writeBatch, shareTicketImage, setupInstall, readImage, $, h, fmtDate, fmtTime, initials, plain, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 $("#logo").innerHTML = LOGO_SVG; setupInstall();
@@ -470,7 +472,8 @@ function openStaffEdit(email) {
   const set = (id, v) => { $("#" + id).value = v || ""; };
   $("#seWho").textContent = p.email;
   set("seName", p.name); set("sePhone", p.phone); set("seTitle", p.title); set("seDate", p.date); set("seLoc", p.location); set("seQuote", p.quote);
-  set("seUntil", p.until); $("#seAll").checked = p.seeAll; S.pendingSeBg = p.bg; $("#seBg").value = ""; seBgUI(); set("seMax", p.max || ""); set("seSup", p.supportNumber); set("seFee", p.fee); $("#seErr").textContent = "";
+  set("seUntil", p.until); $("#seAll").checked = p.seeAll; S.pendingSeBg = p.bg; $("#seBg").value = ""; seBgUI(); S.seDz = { design: p.design || S.cfg.design, c1: p.c1 || S.cfg.c1, c2: p.c2 || S.cfg.c2 };
+  S.sePick = designPicker($("#seDesign"), S.seDz, { cfg: () => ({ title: $("#seTitle").value.trim() || S.cfg.title, contact: $("#sePhone").value.trim() || S.cfg.contact, date: $("#seDate").value || S.cfg.date, bg: S.pendingSeBg || S.cfg.bg }) }); set("seMax", p.max || ""); set("seSup", p.supportNumber); set("seFee", p.fee); $("#seErr").textContent = "";
   $("#staffEdit").hidden = false; $("#staffEdit").scrollIntoView({ behavior: "smooth" });
 }
 $("#seCancel").addEventListener("click", () => { S.editStaff = ""; $("#staffEdit").hidden = true; });
@@ -481,7 +484,7 @@ $("#fStaffEdit").addEventListener("submit", async (e) => {
   if (!okTel(phone) || !okTel(sup)) { $("#seErr").textContent = "Enter phone numbers like +256 7XX XXX XXX, or leave them empty."; return; }
   if (mx && !/^[0-9]{1,6}$/.test(mx)) { $("#seErr").textContent = "The limit must be a whole number, or empty for no limit."; return; }
   try {
-    await setDoc(doc(db, "staff", S.editStaff), { name: v("seName"), phone, title: v("seTitle"), date: v("seDate"), location: v("seLoc"), quote: v("seQuote"), max: mx ? Number(mx) : 0, supportNumber: sup, fee: v("seFee"), until, seeAll: $("#seAll").checked, bg: S.pendingSeBg || "", untilTs: until ? new Date(until + "T23:59:59+03:00") : null }, { merge: true });
+    await setDoc(doc(db, "staff", S.editStaff), { name: v("seName"), phone, title: v("seTitle"), date: v("seDate"), location: v("seLoc"), quote: v("seQuote"), max: mx ? Number(mx) : 0, supportNumber: sup, fee: v("seFee"), until, seeAll: $("#seAll").checked, bg: S.pendingSeBg || "", design: S.seDz.design, c1: S.seDz.c1, c2: S.seDz.c2, untilTs: until ? new Date(until + "T23:59:59+03:00") : null }, { merge: true });
     toast("Details saved"); S.editStaff = ""; $("#staffEdit").hidden = true;
   } catch (err) { $("#seErr").textContent = "Could not save. Check your connection."; }
 });
@@ -514,24 +517,26 @@ $("#fSupport").addEventListener("submit", async (e) => {
 });
 
 /* ---------- details ---------- */
-let pendingBg = "";
+let pendingBg = "", dz = { design: DEFAULTS.design, c1: DEFAULTS.c1, c2: DEFAULTS.c2 }, mainPick = null;
 const bgUI = () => { $("#bgPrev").hidden = !pendingBg; if (pendingBg) $("#bgPrev").src = pendingBg; $("#bgClear").hidden = !pendingBg; };
-function fillDetails() { const c = S.cfg; $("#sTitle").value = c.title; $("#sDate").value = c.date; $("#sLoc").value = c.location; $("#sContact").value = c.contact; $("#sQuote").value = c.quote; $("#sPrice").value = c.pricingNote; $("#sCats").value = c.cats.join(", "); $("#sCap").value = c.capacity || ""; $("#sErr").textContent = ""; $("#sBg").value = ""; pendingBg = c.bg; bgUI(); }
-$("#bgClear").addEventListener("click", () => { pendingBg = ""; $("#sBg").value = ""; bgUI(); });
+function fillDetails() { const c = S.cfg; $("#sTitle").value = c.title; $("#sDate").value = c.date; $("#sLoc").value = c.location; $("#sContact").value = c.contact; $("#sQuote").value = c.quote; $("#sPrice").value = c.pricingNote; $("#sCats").value = c.cats.join(", "); $("#sCap").value = c.capacity || ""; $("#sErr").textContent = ""; $("#sBg").value = ""; pendingBg = c.bg; bgUI(); dz = { design: c.design, c1: c.c1, c2: c.c2 };
+  mainPick = designPicker($("#sDesign"), dz, { cfg: () => ({ title: $("#sTitle").value.trim() || DEFAULTS.title, contact: $("#sContact").value.trim(), date: $("#sDate").value, bg: pendingBg }) }); }
+$("#bgClear").addEventListener("click", () => { pendingBg = ""; $("#sBg").value = ""; bgUI(); mainPick && mainPick.refresh(); });
+["sTitle", "sContact", "sDate"].forEach((id) => $("#" + id).addEventListener("input", () => mainPick && mainPick.refresh()));
 $("#sBg").addEventListener("change", (e) => {
   const f = e.target.files && e.target.files[0]; if (!f) return; const fr = new FileReader();
   fr.onload = () => { const im = new Image(); im.onload = () => {
-    const cw = 1000, ch = Math.round(cw * 720 / 1600), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+    const cw = 1000, ch = Math.round(cw * 3 / 4), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
     const s = Math.max(cw / im.width, ch / im.height); cv.getContext("2d").drawImage(im, (cw - im.width * s) / 2, (ch - im.height * s) / 2, im.width * s, im.height * s);
     let out = ""; for (const q of [.8, .65, .5, .4]) { out = cv.toDataURL("image/jpeg", q); if (out.length < 400000) break; }
     if (out.length >= 400000) { $("#sErr").textContent = "That image is too detailed. Try a smaller or simpler picture."; return; }
-    pendingBg = out; $("#sErr").textContent = ""; bgUI(); };
+    pendingBg = out; $("#sErr").textContent = ""; bgUI(); mainPick && mainPick.refresh(); };
     im.onerror = () => { $("#sErr").textContent = "That file could not be read as an image."; }; im.src = fr.result; };
   fr.readAsDataURL(f);
 });
 $("#fSettings").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await setDoc(doc(db, "settings", "event"), { title: $("#sTitle").value.trim() || DEFAULTS.title, date: $("#sDate").value, location: $("#sLoc").value.trim(), contact: $("#sContact").value.trim(), quote: $("#sQuote").value.trim(), bg: pendingBg || "", pricingNote: $("#sPrice").value.trim(), cats: $("#sCats").value.split(",").map((c) => c.trim().slice(0, 20)).filter(Boolean).slice(0, 8), capacity: Math.max(0, parseInt($("#sCap").value, 10) || 0) }, { merge: true }); toast("Event details saved"); }
+  try { await setDoc(doc(db, "settings", "event"), { title: $("#sTitle").value.trim() || DEFAULTS.title, date: $("#sDate").value, location: $("#sLoc").value.trim(), contact: $("#sContact").value.trim(), quote: $("#sQuote").value.trim(), bg: pendingBg || "", design: dz.design, c1: dz.c1, c2: dz.c2, pricingNote: $("#sPrice").value.trim(), cats: $("#sCats").value.split(",").map((c) => c.trim().slice(0, 20)).filter(Boolean).slice(0, 8), capacity: Math.max(0, parseInt($("#sCap").value, 10) || 0) }, { merge: true }); toast("Event details saved"); }
   catch (err) { $("#sErr").textContent = "Could not save. Check your connection."; }
 });
 
@@ -584,10 +589,11 @@ async function startNewEvent() {
 
 /* ---------- staff background ---------- */
 function seBgUI() { $("#seBgPrev").hidden = !S.pendingSeBg; if (S.pendingSeBg) $("#seBgPrev").src = S.pendingSeBg; $("#seBgClear").hidden = !S.pendingSeBg; }
-$("#seBgClear").addEventListener("click", () => { S.pendingSeBg = ""; $("#seBg").value = ""; seBgUI(); });
+$("#seBgClear").addEventListener("click", () => { S.pendingSeBg = ""; $("#seBg").value = ""; seBgUI(); S.sePick && S.sePick.refresh(); });
+["seTitle", "sePhone", "seDate"].forEach((id) => $("#" + id).addEventListener("input", () => S.sePick && S.sePick.refresh()));
 $("#seBg").addEventListener("change", async (e) => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
-  try { S.pendingSeBg = await readImage(f, 800, 250000); $("#seErr").textContent = ""; seBgUI(); }
+  try { S.pendingSeBg = await readImage(f, 1000, 250000); $("#seErr").textContent = ""; seBgUI(); S.sePick && S.sePick.refresh(); }
   catch (err) { $("#seErr").textContent = err.message === "big" ? "That image is too detailed. Try a smaller or simpler picture." : "That file could not be read as an image."; }
 });
 
@@ -617,14 +623,15 @@ $("#fLink").addEventListener("submit", async (e) => {
 /* ---------- account requests ---------- */
 function renderReqs() {
   const ul = $("#reqList"); ul.replaceChildren(); $("#reqCard").hidden = !S.reqs.length; $("#reqCount").textContent = S.reqs.length;
+  const tb = document.querySelector('#tabs [data-t="home"]'); if (tb) tb.textContent = "Overview" + (S.reqs.length ? " (" + S.reqs.length + ")" : "");
   S.reqs.forEach((r) => {
-    const wa = "https://wa.me/" + r.phone.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + r.name + ", this is Tixora about your account request.");
+    const wa = r.phone.replace(/\D/g, "") ? "https://wa.me/" + r.phone.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + r.name + ", this is Tixora about your account request.") : "";
     ul.append(h("li", { class: "row", style: "flex-wrap:wrap;align-items:flex-start" },
       h("div", { class: "who", style: "flex:1 1 100%" }, h("strong", { text: r.name, style: "white-space:normal" }),
-        h("small", { text: r.phone + "  ·  " + r.email + "  ·  " + fmtDate(r.at), style: "white-space:normal;overflow-wrap:anywhere" }), r.note ? h("small", { text: "“" + r.note + "”", style: "white-space:normal" }) : null),
+        h("small", { text: (r.phone ? r.phone + "  ·  " : "") + r.email + "  ·  " + fmtDate(r.at), style: "white-space:normal;overflow-wrap:anywhere" }), r.note ? h("small", { text: "“" + r.note + "”", style: "white-space:normal" }) : null),
       h("div", { class: "btns" },
         h("button", { class: "btn small primary", type: "button", text: "Add as staff", "aria-label": "Add " + r.name + " as staff", onclick: () => addFromRequest(r) }),
-        h("a", { class: "btn small", href: wa, target: "_blank", rel: "noopener", text: "WhatsApp" }),
+        wa ? h("a", { class: "btn small", href: wa, target: "_blank", rel: "noopener", text: "WhatsApp" }) : null,
         h("button", { class: "btn small", type: "button", text: "Dismiss", "aria-label": "Dismiss request from " + r.name, onclick: () => dismissReq(r) }))));
   });
 }

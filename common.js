@@ -16,7 +16,7 @@ function openDb() {
 }
 export const db = openDb();
 
-export const DEFAULTS = { open: false, title: "Annual Conference", date: "", location: "", quote: "", contact: "", bg: "", staffOpen: false, supportNumber: "+256702640109", staffFee: "UGX 40,000", evId: "main", cats: [], capacity: 0, pricingNote: "" };
+export const DEFAULTS = { open: false, title: "Annual Conference", date: "", location: "", quote: "", contact: "", bg: "", design: "spot", c1: "#0E3B43", c2: "#FF7A45", staffOpen: false, supportNumber: "+256702640109", staffFee: "UGX 40,000", evId: "main", cats: [], capacity: 0, pricingNote: "" };
 
 /* ---------- small helpers ---------- */
 export const $ = (s, r) => (r || document).querySelector(s);
@@ -39,11 +39,13 @@ export const initials = (n) => { const p = String(n).trim().split(/\s+/); return
 let toastT;
 export function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 4200); }
 
+const dsg = (v, d) => (["spot", "classic", "banner", "paper", "bold", "neon", "glass", "confetti", "disco", "polaroid"].includes(v) ? v : d);
+const hx = (v, d) => (/^#[0-9a-fA-F]{6}$/.test(String(v || "")) ? String(v) : d);
 export function cleanSettings(d) {
   d = d || {};
   return {
     open: d.open === true, title: String(d.title || DEFAULTS.title), date: String(d.date || ""), location: String(d.location || ""),
-    quote: String(d.quote || ""), contact: String(d.contact || ""), bg: String(d.bg || ""),
+    quote: String(d.quote || ""), contact: String(d.contact || ""), bg: String(d.bg || ""), design: dsg(d.design, DEFAULTS.design), c1: hx(d.c1, DEFAULTS.c1), c2: hx(d.c2, DEFAULTS.c2),
     staffOpen: d.staffOpen === true, supportNumber: String(d.supportNumber || DEFAULTS.supportNumber), staffFee: String(d.staffFee || DEFAULTS.staffFee),
     evId: String(d.evId || "main"), cats: Array.isArray(d.cats) ? d.cats.map((c) => String(c).trim().slice(0, 20)).filter(Boolean).slice(0, 8) : [], capacity: Math.max(0, Math.floor(Number(d.capacity) || 0)), pricingNote: String(d.pricingNote || "").slice(0, 120)
   };
@@ -64,12 +66,12 @@ export function cleanProfile(d) {
   d = d || {};
   const num = (v) => { v = Number(v); return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; };
   return { email: str(d.email, 120), active: d.active !== false, name: str(d.name, 60), phone: str(d.phone, 24), title: str(d.title, 80), date: str(d.date, 10), location: str(d.location, 120), quote: str(d.quote, 200), max: num(d.max), made: num(d.made), supportNumber: str(d.supportNumber, 24), fee: str(d.fee, 30),
-    until: str(d.until, 10), bg: String(d.bg || "").slice(0, 400000), seeAll: d.seeAll === true, untilMs: d.untilTs && d.untilTs.toDate ? d.untilTs.toDate().getTime() : 0 };
+    until: str(d.until, 10), design: dsg(d.design, ""), c1: hx(d.c1, ""), c2: hx(d.c2, ""), bg: String(d.bg || "").slice(0, 400000), seeAll: d.seeAll === true, untilMs: d.untilTs && d.untilTs.toDate ? d.untilTs.toDate().getTime() : 0 };
 }
 /** true when the admin switch is on and the access-until date has not passed */
 export const isOn = (p) => !!p && p.active && !(p.untilMs && Date.now() >= p.untilMs);
 export const expired = (p) => !!p && p.active && !!p.untilMs && Date.now() >= p.untilMs;
-export const effCfg = (cfg, p) => p ? { ...cfg, title: p.title || cfg.title, date: p.date || cfg.date, location: p.location || cfg.location, quote: p.quote || cfg.quote, contact: p.phone || cfg.contact, bg: p.bg || cfg.bg } : cfg;
+export const effCfg = (cfg, p) => p ? { ...cfg, title: p.title || cfg.title, date: p.date || cfg.date, location: p.location || cfg.location, quote: p.quote || cfg.quote, contact: p.phone || cfg.contact, bg: p.bg || cfg.bg, design: p.design || cfg.design, c1: p.c1 || cfg.c1, c2: p.c2 || cfg.c2 } : cfg;
 export const supportFor = (cfg, p) => ({ number: (p && p.supportNumber) || cfg.supportNumber, fee: (p && p.fee) || cfg.staffFee });
 
 export const plain = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -77,10 +79,12 @@ export const plain = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, 
 /* ---------- ticket image ---------- */
 const W = 1600, H = 720, STUB = 440;
 const BASE = new URL(".", import.meta.url).href;
+/** The Tixora logo is stored inside this file, so it shows even if the brand folder is missing. */
+export const TIXORA_MARK = "data:image/png;base64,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";
 export const TENDO_SVG = (c) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 120 214" fill="' + c + '"><path d="M60 21C57 10 33 15 35 7 37 1 52 0 78 -1" fill="none" stroke="' + c + '" stroke-width="4.5" stroke-linecap="round"/><path d="M8 64C20 33 42 22 60 22s40 11 52 42c-9-9-17-9-26-1-8-8-18-8-26 0-8-8-18-8-26 0-9-8-17-8-26 1z"/><rect x="54" y="62" width="12" height="26" rx="1.5"/><path d="M24 96h72v8H37v6h44v8H37v6h59v8H24z"/><path d="M24 134h13v32H24zM83 134h13v32H83zM24 134h14l58 32H82z"/><path fill-rule="evenodd" d="M24 172h15c9 0 15 7 15 16s-6 16-15 16H24zM36 181v14h3c3 0 5-3 5-7s-2-7-5-7z"/><path fill-rule="evenodd" d="M79 172a16 16 0 1 0 .01 0zM79 181a7 7 0 1 1-.01 0z"/></svg>';
 const imgCache = {};
 const brandImg = (key, src) => imgCache[key] || (imgCache[key] = new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
-const tixoraImg = () => brandImg("tixora", BASE + "brand/tixora-mark.png");
+const tixoraImg = () => brandImg("tixora", TIXORA_MARK);
 const tendoImg = (c) => brandImg("tendo" + c, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(TENDO_SVG(c)));
 function seedRng(str) { let s = 2166136261; for (let i = 0; i < str.length; i++) s = Math.imul(s ^ str.charCodeAt(i), 16777619); return () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function ticketPath(x) { const r = 40, n = 26, sx = W - STUB; x.beginPath(); x.moveTo(r, 0); x.lineTo(sx - n, 0); x.arc(sx, 0, n, Math.PI, 0, true); x.lineTo(W - r, 0); x.arcTo(W, 0, W, r, r); x.lineTo(W, H - r); x.arcTo(W, H, W - r, H, r); x.lineTo(sx + n, H); x.arc(sx, H, n, 0, Math.PI, true); x.lineTo(r, H); x.arcTo(0, H, 0, H - r, r); x.lineTo(0, r); x.arcTo(0, 0, r, 0, r); x.closePath(); }
@@ -95,58 +99,295 @@ function wrap(x, text, maxW, maxLines) {
 }
 const spaced = (x, px) => { try { x.letterSpacing = px + "px"; } catch (e) {} };
 async function ensureFonts() { try { await Promise.all([document.fonts.load('800 60px "Bricolage Grotesque"'), document.fonts.load('700 30px "Bricolage Grotesque"'), document.fonts.load('500 26px "DM Sans"'), document.fonts.load('700 22px "DM Sans"')]); } catch (e) {} }
-function drawBackground(x, code, img) {
-  const sx = W - STUB, rnd = seedRng(code);
-  if (img) {
-    const s = Math.max(W / img.width, H / img.height), w = img.width * s, hh = img.height * s; x.drawImage(img, (W - w) / 2, (H - hh) / 2, w, hh);
-    const g = x.createLinearGradient(0, 0, sx, 0); g.addColorStop(0, "rgba(5,26,32,.9)"); g.addColorStop(1, "rgba(5,26,32,.55)"); x.fillStyle = g; x.fillRect(0, 0, sx, H);
-  } else {
-    const g2 = x.createLinearGradient(0, 0, W, H); g2.addColorStop(0, "#082A30"); g2.addColorStop(.55, "#0E3B43"); g2.addColorStop(1, "#176077"); x.fillStyle = g2; x.fillRect(0, 0, W, H);
-    const ox = sx * (.55 + rnd() * .35), oy = -60 - rnd() * 60, n = 22 + Math.floor(rnd() * 10), a0 = rnd() * Math.PI;
-    for (let i = 0; i < n; i++) { const a = a0 + i * (Math.PI * 2 / n), b = a + (Math.PI * 2 / n) / 2; x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox + Math.cos(a) * 2400, oy + Math.sin(a) * 2400); x.lineTo(ox + Math.cos(b) * 2400, oy + Math.sin(b) * 2400); x.closePath(); x.fillStyle = "rgba(255,255,255,.045)"; x.fill(); }
-    const gl = x.createRadialGradient(ox, oy + 120, 10, ox, oy + 120, 720); gl.addColorStop(0, "rgba(255,122,69,.42)"); gl.addColorStop(1, "rgba(255,122,69,0)"); x.fillStyle = gl; x.fillRect(0, 0, W, H);
-    const cols = ["255,122,69", "255,255,255", "240,98,120", "120,220,200"];
-    for (let k = 0; k < 46; k++) { const cx = rnd() * W, cy = rnd() * H, r = 10 + rnd() * 70, c = cols[Math.floor(rnd() * cols.length)], al = .05 + rnd() * .16;
-      const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, `rgba(${c},${al})`); rg.addColorStop(.7, `rgba(${c},${al * .6})`); rg.addColorStop(1, `rgba(${c},0)`); x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); }
-    const sh = x.createLinearGradient(0, 0, sx, 0); sh.addColorStop(0, "rgba(3,20,26,.55)"); sh.addColorStop(1, "rgba(3,20,26,0)"); x.fillStyle = sh; x.fillRect(0, 0, sx, H);
-  }
+/* ---------- ticket designs ---------- */
+export const DESIGNS = [
+  { id: "spot", name: "Spotlight", group: "Events" },
+  { id: "classic", name: "Classic", group: "Events" },
+  { id: "banner", name: "Banner", group: "Events" },
+  { id: "paper", name: "Paper", group: "Events" },
+  { id: "bold", name: "Bold", group: "Events" },
+  { id: "neon", name: "Neon night", group: "Parties" },
+  { id: "glass", name: "Photo party", group: "Parties" },
+  { id: "confetti", name: "Confetti", group: "Parties" },
+  { id: "disco", name: "Disco ball", group: "Parties" },
+  { id: "polaroid", name: "Polaroid", group: "Parties" }
+];
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const rgba = (hex, a) => "rgba(" + rgb(hex).join(",") + "," + a + ")";
+const mix = (hex, to, k) => { const a = rgb(hex), b = rgb(to); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+const lum = (hex) => { const c = rgb(hex); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; };
+const inkOn = (hex) => (lum(hex) > 0.6 ? "#10161A" : "#FFFFFF");
+const rrect = (x, rx, ry, rw, rh, r) => { x.beginPath(); if (x.roundRect) x.roundRect(rx, ry, rw, rh, r); else x.rect(rx, ry, rw, rh); };
+function cover(x, img, rx, ry, rw, rh) {
+  const s = Math.max(rw / img.width, rh / img.height), w = img.width * s, hh = img.height * s;
+  x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip(); x.drawImage(img, rx + (rw - w) / 2, ry + (rh - hh) / 2, w, hh); x.restore();
 }
-/** t = {name, code, issuedAt (Date|string)}, cfg = settings */
-export async function renderTicket(t, cfg) {
-  await ensureFonts();
-  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-  const [mark, tendoW] = await Promise.all([tixoraImg(), tendoImg("#ffffff")]);
+/** The picture, or a generated pattern in the ticket's colours when there is no picture. */
+function art(x, E, rx, ry, rw, rh) {
+  if (E.img) { cover(x, E.img, rx, ry, rw, rh); return; }
+  const rnd = seedRng(E.t.code), c1 = E.c1, c2 = E.c2;
+  x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip();
+  const g = x.createLinearGradient(rx, ry, rx + rw, ry + rh); g.addColorStop(0, mix(c1, "#000000", .4)); g.addColorStop(.55, c1); g.addColorStop(1, mix(c1, c2, .3)); x.fillStyle = g; x.fillRect(rx, ry, rw, rh);
+  const ox = rx + rw * (.55 + rnd() * .35), oy = ry - 60 - rnd() * 60, n = 22 + Math.floor(rnd() * 10), a0 = rnd() * Math.PI;
+  for (let i = 0; i < n; i++) { const a = a0 + i * (Math.PI * 2 / n), b = a + (Math.PI * 2 / n) / 2; x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox + Math.cos(a) * 2400, oy + Math.sin(a) * 2400); x.lineTo(ox + Math.cos(b) * 2400, oy + Math.sin(b) * 2400); x.closePath(); x.fillStyle = "rgba(255,255,255," + (.025 + rnd() * .05) + ")"; x.fill(); }
+  const gl = x.createRadialGradient(ox, oy + 120, 10, ox, oy + 120, 720); gl.addColorStop(0, rgba(c2, .45)); gl.addColorStop(1, rgba(c2, 0)); x.fillStyle = gl; x.fillRect(rx, ry, rw, rh);
+  for (let k = 0; k < 40; k++) { const cx = rx + rnd() * rw, cy = ry + rnd() * rh, r = 10 + rnd() * 70, col = [c2, "#FFFFFF", mix(c2, "#FFFFFF", .4)][Math.floor(rnd() * 3)], al = .05 + rnd() * .15;
+    const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, rgba(col, al)); rg.addColorStop(1, rgba(col, 0)); x.fillStyle = rg; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill(); }
+  x.restore();
+}
+const plate = (x, E, px, py, w, hh) => { x.fillStyle = "#FFFFFF"; rrect(x, px - 7, py - 7, w + 14, hh + 14, 14); x.fill(); if (E.mark) x.drawImage(E.mark, px, py, w, hh); };
+function brand(x, E, px, py, ink) { plate(x, E, px, py, 72, 48); x.textAlign = "left"; x.fillStyle = ink; x.font = "800 32px " + E.D; spaced(x, 2); x.fillText("TIXORA", px + 98, py + 36); spaced(x, 0); }
+function holder(x, E, L, y, maxW, labelCol, nameCol, nameMax) {
+  x.textAlign = "left"; x.fillStyle = labelCol; x.font = "700 20px " + E.B; spaced(x, 5); x.fillText("ISSUED TO" + (E.t.cat ? "  ·  " + String(E.t.cat).toUpperCase() : ""), L, y); spaced(x, 0);
+  const ns = fit(x, E.t.name, 700, E.D, nameMax || 64, 32, maxW); x.fillStyle = nameCol; x.font = "700 " + ns + "px " + E.D; x.fillText(E.t.name, L, y + ns + 10);
+  return y + ns + 10;
+}
+function facts(x, E, L, y0, w, labelCol, valCol, two) {
+  const cols = []; if (E.cfg.contact) cols.push(["HOST NUMBER", E.cfg.contact]); if (E.cfg.date) cols.push(["EVENT DATE", fmtDay(E.cfg.date)]); cols.push(["DATE ISSUED", fmtDate(E.issued)]);
+  const per = two ? 2 : cols.length, cw = w / per; x.textAlign = "left";
+  const vs = Math.min(...cols.map((c) => fit(x, c[1], 600, E.B, two ? 27 : 30, 18, cw - 26)));
+  cols.forEach((c, i) => { const cx = L + (i % per) * cw, y = y0 + Math.floor(i / per) * 84; x.fillStyle = labelCol; x.font = "700 18px " + E.B; spaced(x, 4); x.fillText(c[0], cx, y); spaced(x, 0);
+    x.fillStyle = valCol; x.font = "600 " + vs + "px " + E.B; x.fillText(wrap(x, c[1], cw - 26, 1)[0], cx, y + 40); });
+}
+function foot(x, E, L, y, ink, tendo) {
+  x.textAlign = "left"; if (tendo) x.drawImage(tendo, L, y - 33, 19, 34);
+  x.fillStyle = ink; x.globalAlpha = .75; x.font = "500 18px " + E.B; x.fillText("Powered by Tendo's Tech  ·  © " + E.year + " Tendoprosper Tech", L + (tendo ? 30 : 0), y - 6); x.globalAlpha = 1;
+}
+function stub(x, E, bg, ink, boxStroke) {
+  const { H, sx, STUB } = E, mx = sx + STUB / 2;
+  x.fillStyle = bg; x.fillRect(sx, 0, STUB, H);
+  x.save(); x.strokeStyle = rgba(boxStroke, .4); x.lineWidth = 3; x.setLineDash([12, 12]); x.beginPath(); x.moveTo(sx, 34); x.lineTo(sx, H - 34); x.stroke(); x.restore();
+  x.textAlign = "center"; x.fillStyle = ink; x.globalAlpha = .75; x.font = "700 20px " + E.B; spaced(x, 5); x.fillText("PERSONAL CODE", mx, 150); spaced(x, 0); x.globalAlpha = 1;
+  x.fillStyle = "#FFFFFF"; x.strokeStyle = boxStroke; x.lineWidth = 6; rrect(x, mx - 175, 190, 350, 230, 26); x.fill(); x.stroke();
+  x.fillStyle = lum(boxStroke) > .72 ? "#10161A" : mix(boxStroke, "#000000", .25); spaced(x, 8); const cs = fit(x, E.t.code, 800, E.M, 128, 60, 300); x.font = "800 " + cs + "px " + E.M; x.fillText(E.t.code, mx + 4, 190 + 115 + cs * .33); spaced(x, 0);
+  plate(x, E, mx - 36, H - 132, 72, 48); x.fillStyle = ink; x.font = "800 22px " + E.D; spaced(x, 3); x.fillText("TIXORA", mx, H - 40); spaced(x, 0); x.textAlign = "left";
+}
+const DRAW = {
+  /* photo with a colour wash, a side strip and a title band, like a club flyer */
+  spot(x, E) {
+    const { H, sx, L, c1, c2, D, B } = E, maxW = sx - L - 70;
+    art(x, E, 0, 0, sx, H);
+    const g = x.createLinearGradient(0, 0, sx, 0); g.addColorStop(0, rgba(c1, .95)); g.addColorStop(.6, rgba(c1, .62)); g.addColorStop(1, rgba(c1, .3)); x.fillStyle = g; x.fillRect(0, 0, sx, H);
+    const sh = x.createLinearGradient(0, H - 260, 0, H); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.5)"); x.fillStyle = sh; x.fillRect(0, H - 260, sx, 260);
+    x.fillStyle = c2; x.fillRect(0, 0, 70, H);
+    x.save(); x.translate(46, H / 2); x.rotate(-Math.PI / 2); x.textAlign = "center"; x.fillStyle = inkOn(c2); x.font = "700 22px " + B; spaced(x, 8); x.fillText("ADMIT ONE   ·   EVENT TICKET", 0, 0); spaced(x, 0); x.restore();
+    brand(x, E, L + 10, 46, "#FFFFFF");
+    holder(x, E, L + 10, 176, maxW - 10, rgba("#FFFFFF", .8), "#FFFFFF", 62);
+    x.fillStyle = c2; x.fillRect(70, 296, sx - 70, 124); x.fillStyle = mix(c2, "#000000", .35); x.fillRect(70, 420, sx - 70, 8);
+    x.textAlign = "left"; x.fillStyle = inkOn(c2); const ts = fit(x, E.cfg.title || "Event", 800, D, 74, 36, maxW - 10); x.font = "800 " + ts + "px " + D; x.fillText(wrap(x, E.cfg.title || "Event", maxW - 10, 1)[0], L + 10, 296 + 62 + ts * .34);
+    facts(x, E, L + 10, 494, maxW - 10, rgba("#FFFFFF", .72), "#FFFFFF");
+    foot(x, E, L + 10, H - 36, "#FFFFFF", E.tw);
+    stub(x, E, mix(c1, "#FFFFFF", .93), c1, c1);
+  },
+  /* dark photo or pattern, large title on top */
+  classic(x, E) {
+    const { H, sx, L, c1, c2, D, B } = E, maxW = sx - L - 70;
+    art(x, E, 0, 0, sx, H);
+    const g = x.createLinearGradient(0, 0, sx, 0); g.addColorStop(0, rgba(mix(c1, "#000000", .55), .9)); g.addColorStop(1, rgba(mix(c1, "#000000", .35), .55)); x.fillStyle = g; x.fillRect(0, 0, sx, H);
+    brand(x, E, L, 46, "#FFFFFF");
+    const pill = "ADMIT ONE"; x.font = "700 22px " + B; spaced(x, 4); const pw = x.measureText(pill).width + 44;
+    x.fillStyle = c2; rrect(x, sx - 70 - pw, 52, pw, 48, 24); x.fill(); x.fillStyle = inkOn(c2); x.textAlign = "left"; x.fillText(pill, sx - 70 - pw + 24, 84); spaced(x, 0);
+    x.fillStyle = "#FFFFFF"; const ts = fit(x, E.cfg.title || "Event", 800, D, 82, 46, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, E.cfg.title || "Event", maxW, 2); tl.forEach((l, i) => x.fillText(l, L, 196 + i * (ts + 8)));
+    holder(x, E, L, 196 + (tl.length - 1) * (ts + 8) + 66, maxW, c2, "#FFFFFF", 60);
+    facts(x, E, L, H - 150, maxW, c2, "#FFFFFF");
+    foot(x, E, L, H - 36, "#FFFFFF", E.tw);
+    stub(x, E, mix(c1, "#FFFFFF", .93), c1, c1);
+  },
+  /* picture on top, solid colour panel below */
+  banner(x, E) {
+    const { H, sx, L, c1, c2, D, B } = E, maxW = sx - L - 70, split = 318;
+    art(x, E, 0, 0, sx, split + 10);
+    const g = x.createLinearGradient(0, 0, 0, split); g.addColorStop(0, "rgba(0,0,0,.18)"); g.addColorStop(.45, "rgba(0,0,0,.1)"); g.addColorStop(1, rgba(mix(c1, "#000000", .35), .92)); x.fillStyle = g; x.fillRect(0, 0, sx, split + 10);
+    x.fillStyle = c1; x.fillRect(0, split, sx, H - split); x.fillStyle = c2; x.fillRect(0, split - 8, sx, 14);
+    brand(x, E, L, 40, "#FFFFFF");
+    const pill = "ADMIT ONE"; x.font = "700 22px " + B; spaced(x, 4); const pw = x.measureText(pill).width + 44;
+    x.fillStyle = c2; rrect(x, sx - 70 - pw, 46, pw, 48, 24); x.fill(); x.fillStyle = inkOn(c2); x.textAlign = "left"; x.fillText(pill, sx - 70 - pw + 24, 78); spaced(x, 0);
+    x.fillStyle = "#FFFFFF"; const ts = fit(x, E.cfg.title || "Event", 800, D, 84, 44, maxW); x.font = "800 " + ts + "px " + D; x.fillText(wrap(x, E.cfg.title || "Event", maxW, 1)[0], L, split - 40);
+    const inkc = inkOn(c1); holder(x, E, L, split + 62, maxW, c2, inkc, 58);
+    facts(x, E, L, split + 218, maxW, c2, inkc);
+    foot(x, E, L, H - 36, inkc, inkc === "#FFFFFF" ? E.tw : E.td);
+    stub(x, E, mix(c1, "#FFFFFF", .93), c1, c1);
+  },
+  /* light paper ticket with the picture in a frame */
+  paper(x, E) {
+    const { H, sx, L, c1, c2, D, B } = E, pw = 340, px = sx - pw - 60, maxW = px - L - 50;
+    x.fillStyle = mix(c1, "#FFFFFF", .95); x.fillRect(0, 0, sx, H);
+    x.save(); x.fillStyle = c2; x.beginPath(); x.moveTo(0, 0); x.lineTo(210, 0); x.lineTo(0, 210); x.closePath(); x.fill(); x.fillStyle = c1; x.beginPath(); x.moveTo(0, 0); x.lineTo(120, 0); x.lineTo(0, 120); x.closePath(); x.fill(); x.restore();
+    x.save(); rrect(x, px, 64, pw, H - 128, 30); x.clip(); art(x, E, px, 64, pw, H - 128); x.restore();
+    x.strokeStyle = c2; x.lineWidth = 8; rrect(x, px, 64, pw, H - 128, 30); x.stroke();
+    brand(x, E, L + 90, 40, c1);
+    x.fillStyle = c1; const ts = fit(x, E.cfg.title || "Event", 800, D, 70, 36, maxW); x.font = "800 " + ts + "px " + D; x.textAlign = "left";
+    const tl = wrap(x, E.cfg.title || "Event", maxW, 2); tl.forEach((l, i) => x.fillText(l, L + 10, 188 + i * (ts + 6)));
+    const hy = 188 + (tl.length - 1) * (ts + 6) + 66; const ink = "#10161A";
+    holder(x, E, L + 10, hy, maxW, mix(c2, "#000000", .15), ink, 54);
+    facts(x, E, L + 10, H - 232, maxW, mix(c2, "#000000", .15), ink, true);
+    foot(x, E, L + 10, H - 36, ink, E.td);
+    stub(x, E, mix(c1, "#FFFFFF", .88), c1, c1);
+  },
+  /* solid colour, big round photo */
+  bold(x, E) {
+    const { H, sx, L, c1, c2, D } = E, cr = 190, cx = sx - cr - 70, cy = 316, maxW = cx - cr - L - 50;
+    const g = x.createLinearGradient(0, 0, sx, H); g.addColorStop(0, c1); g.addColorStop(1, mix(c1, "#000000", .35)); x.fillStyle = g; x.fillRect(0, 0, sx, H);
+    x.fillStyle = rgba(c2, .16); x.beginPath(); x.arc(cx, cy, cr + 46, 0, Math.PI * 2); x.fill();
+    x.save(); x.beginPath(); x.arc(cx, cy, cr, 0, Math.PI * 2); x.clip(); art(x, E, cx - cr, cy - cr, cr * 2, cr * 2); x.restore();
+    x.strokeStyle = c2; x.lineWidth = 14; x.beginPath(); x.arc(cx, cy, cr, 0, Math.PI * 2); x.stroke();
+    brand(x, E, L, 46, "#FFFFFF");
+    x.fillStyle = "#FFFFFF"; x.textAlign = "left"; const ts = fit(x, E.cfg.title || "Event", 800, D, 78, 40, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, E.cfg.title || "Event", maxW, 3); tl.forEach((l, i) => x.fillText(l, L, 178 + i * (ts + 6)));
+    holder(x, E, L, 178 + (tl.length - 1) * (ts + 6) + 60, maxW, c2, "#FFFFFF", 54);
+    facts(x, E, L, H - 232, maxW + 40, c2, "#FFFFFF", true);
+    foot(x, E, L, H - 36, "#FFFFFF", E.tw);
+    stub(x, E, c2, inkOn(c2), c1);
+  }
+};
+function stubGlass(x, E, tint, ink, stroke) {
+  const { H, sx, STUB } = E, mx = sx + STUB / 2;
+  x.fillStyle = tint; x.fillRect(sx, 0, STUB, H);
+  x.save(); x.strokeStyle = rgba(stroke, .6); x.lineWidth = 3; x.setLineDash([12, 12]); x.beginPath(); x.moveTo(sx, 34); x.lineTo(sx, H - 34); x.stroke(); x.restore();
+  x.textAlign = "center"; x.fillStyle = ink; x.globalAlpha = .8; x.font = "700 20px " + E.B; spaced(x, 5); x.fillText("PERSONAL CODE", mx, 150); spaced(x, 0); x.globalAlpha = 1;
+  x.save(); x.fillStyle = "rgba(0,0,0,.4)"; x.strokeStyle = stroke; x.lineWidth = 6; x.shadowColor = stroke; x.shadowBlur = 20; rrect(x, mx - 175, 190, 350, 230, 26); x.fill(); x.stroke(); x.restore();
+  x.save(); x.fillStyle = "#FFFFFF"; x.shadowColor = stroke; x.shadowBlur = 16; spaced(x, 8); const cs = fit(x, E.t.code, 800, E.M, 128, 60, 300); x.font = "800 " + cs + "px " + E.M; x.fillText(E.t.code, mx + 4, 190 + 115 + cs * .33); spaced(x, 0); x.restore();
+  plate(x, E, mx - 36, H - 132, 72, 48); x.fillStyle = ink; x.font = "800 22px " + E.D; spaced(x, 3); x.fillText("TIXORA", mx, H - 40); spaced(x, 0); x.textAlign = "left";
+}
+function pill(x, E, rightX, py, fill) {
+  const txt = "ADMIT ONE"; x.font = "700 22px " + E.B; spaced(x, 4); const pw = x.measureText(txt).width + 44;
+  x.fillStyle = fill; rrect(x, rightX - pw, py, pw, 48, 24); x.fill(); x.fillStyle = inkOn(fill); x.textAlign = "left"; x.fillText(txt, rightX - pw + 24, py + 32); spaced(x, 0);
+}
+function sparkle(x, cx, cy, r, col) { x.fillStyle = col; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .22 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+Object.assign(DRAW, {
+  /* the picture fills the whole ticket, with glowing neon type */
+  neon(x, E) {
+    const { W, H, sx, L, c1, c2, D } = E, maxW = sx - L - 70;
+    art(x, E, 0, 0, W, H);
+    x.fillStyle = rgba(mix(c1, "#000000", .75), E.img ? .6 : .3); x.fillRect(0, 0, W, H);
+    const v = x.createLinearGradient(0, 0, 0, H); v.addColorStop(0, "rgba(0,0,0,.5)"); v.addColorStop(.45, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.65)"); x.fillStyle = v; x.fillRect(0, 0, W, H);
+    brand(x, E, L, 50, "#FFFFFF");
+    x.textAlign = "left"; x.fillStyle = "#FFFFFF"; const ts = fit(x, E.cfg.title || "Party", 800, D, 86, 44, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, E.cfg.title || "Party", maxW, 2);
+    tl.forEach((l, i) => { const yy = 212 + i * (ts + 8); x.save(); x.shadowColor = c2; x.shadowBlur = 32; x.fillText(l, L, yy); x.fillText(l, L, yy); x.restore(); });
+    holder(x, E, L, 212 + (tl.length - 1) * (ts + 8) + 62, maxW, c2, "#FFFFFF", 56);
+    facts(x, E, L, H - 150, maxW, c2, "#FFFFFF");
+    foot(x, E, L, H - 40, "#FFFFFF", E.tw);
+    x.save(); x.strokeStyle = c2; x.lineWidth = 5; x.shadowColor = c2; x.shadowBlur = 18; rrect(x, 22, 22, sx - 44, H - 44, 28); x.stroke(); x.restore();
+    stubGlass(x, E, "rgba(0,0,0,.6)", "#FFFFFF", c2);
+  },
+  /* full photo with a light panel for the details */
+  glass(x, E) {
+    const { H, sx, L, c1, c2, D } = E, maxW = sx - L - 70, top = H - 334;
+    art(x, E, 0, 0, sx, H);
+    const v = x.createLinearGradient(0, 0, 0, 300); v.addColorStop(0, "rgba(0,0,0,.6)"); v.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = v; x.fillRect(0, 0, sx, 300);
+    brand(x, E, L, 46, "#FFFFFF"); pill(x, E, sx - 60, 52, c2);
+    x.textAlign = "left"; x.fillStyle = "#FFFFFF"; const ts = fit(x, E.cfg.title || "Party", 800, D, 86, 44, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, E.cfg.title || "Party", maxW, 2);
+    tl.forEach((l, i) => { x.save(); x.shadowColor = "rgba(0,0,0,.65)"; x.shadowBlur = 16; x.fillText(l, L, 200 + i * (ts + 8)); x.restore(); });
+    x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 24; x.fillStyle = "rgba(255,255,255,.93)"; rrect(x, 40, top, sx - 80, 300, 30); x.fill(); x.restore();
+    x.fillStyle = c2; rrect(x, 40, top, 14, 300, 7); x.fill();
+    holder(x, E, L + 6, top + 60, maxW - 6, mix(c2, "#000000", .2), "#10161A", 52);
+    facts(x, E, L + 6, top + 180, maxW - 6, mix(c2, "#000000", .2), "#10161A");
+    foot(x, E, L + 6, H - 62, "#10161A", E.td);
+    stub(x, E, c1, inkOn(c1), c2);
+  },
+  /* light and bright, confetti and a round picture */
+  confetti(x, E) {
+    const { H, sx, L, c1, c2, D } = E, cr = 168, cx = sx - cr - 78, cy = 330, textR = cx - cr - 30, maxW = textR - L;
+    x.fillStyle = mix(c2, "#FFFFFF", .9); x.fillRect(0, 0, sx, H);
+    const rnd = seedRng(E.t.code + "c"), pal = [c1, c2, mix(c1, c2, .5), mix(c2, "#FFFFFF", .35), mix(c1, "#FFFFFF", .4)];
+    for (let i = 0; i < 110; i++) {
+      const px = i < 24 ? rnd() * 22 : textR + 10 + rnd() * (sx - textR - 10), py = rnd() * H, sz = 10 + rnd() * 20, ang = rnd() * Math.PI * 2, kind = Math.floor(rnd() * 3), col = pal[Math.floor(rnd() * pal.length)];
+      if (Math.hypot(px - cx, py - cy) < cr + 34) continue;
+      x.save(); x.translate(px, py); x.rotate(ang); x.fillStyle = col; x.globalAlpha = .9;
+      if (kind === 0) x.fillRect(-sz / 2, -sz / 4, sz, sz / 2); else if (kind === 1) { x.beginPath(); x.arc(0, 0, sz / 3, 0, Math.PI * 2); x.fill(); } else { x.beginPath(); x.moveTo(0, -sz / 2); x.lineTo(sz / 2, sz / 2); x.lineTo(-sz / 2, sz / 2); x.closePath(); x.fill(); }
+      x.restore();
+    }
+    x.fillStyle = c2; x.beginPath(); x.arc(cx, cy, cr + 26, 0, Math.PI * 2); x.fill();
+    x.fillStyle = c1; x.beginPath(); x.arc(cx, cy, cr + 8, 0, Math.PI * 2); x.fill();
+    x.save(); x.beginPath(); x.arc(cx, cy, cr, 0, Math.PI * 2); x.clip(); art(x, E, cx - cr, cy - cr, cr * 2, cr * 2); x.restore();
+    brand(x, E, L, 40, c1);
+    x.textAlign = "left"; x.fillStyle = c1; const ts = fit(x, E.cfg.title || "Party", 800, D, 78, 40, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, E.cfg.title || "Party", maxW, 3); tl.forEach((l, i) => { x.fillStyle = c2; x.fillText(l, L + 4, 182 + i * (ts + 6) + 4); x.fillStyle = c1; x.fillText(l, L, 182 + i * (ts + 6)); });
+    holder(x, E, L, 182 + (tl.length - 1) * (ts + 6) + 58, maxW, mix(c2, "#000000", .2), "#10161A", 50);
+    facts(x, E, L, H - 232, maxW + 20, mix(c2, "#000000", .2), "#10161A", true);
+    foot(x, E, L, H - 36, "#10161A", E.td);
+    stub(x, E, c1, inkOn(c1), c2);
+  },
+  /* dark room, light beams and a mirror ball holding the picture */
+  disco(x, E) {
+    const { H, sx, L, c1, c2, D } = E, br = 185, bx = sx - br - 86, by = 338, maxW = bx - br - L - 36;
+    x.fillStyle = mix(c1, "#000000", .78); x.fillRect(0, 0, sx, H);
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (.32 + i * .045) + (i % 2) * .02, w = .05; x.fillStyle = rgba(i % 2 ? c2 : "#FFFFFF", .1); x.beginPath(); x.moveTo(bx, -10); x.lineTo(bx + Math.cos(a - w) * 1400, Math.sin(a - w) * 1400); x.lineTo(bx + Math.cos(a + w) * 1400, Math.sin(a + w) * 1400); x.closePath(); x.fill(); }
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (.68 - i * .045), w = .05; x.fillStyle = rgba(i % 2 ? "#FFFFFF" : c2, .08); x.beginPath(); x.moveTo(bx, -10); x.lineTo(bx + Math.cos(a - w) * 1400, Math.sin(a - w) * 1400); x.lineTo(bx + Math.cos(a + w) * 1400, Math.sin(a + w) * 1400); x.closePath(); x.fill(); }
+    const rnd = seedRng(E.t.code + "d"); for (let i = 0; i < 26; i++) { const px = rnd() * sx, py = rnd() * H; if (px > L - 10 && px < bx - br - 20 && py > 130 && py < H - 110) continue; if (Math.hypot(px - bx, py - by) < br + 20) continue; sparkle(x, px, py, 5 + rnd() * 9, rgba(rnd() > .5 ? c2 : "#FFFFFF", .7)); }
+    x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 4; x.beginPath(); x.moveTo(bx, 0); x.lineTo(bx, by - br); x.stroke();
+    x.save(); x.beginPath(); x.arc(bx, by, br, 0, Math.PI * 2); x.clip(); art(x, E, bx - br, by - br, br * 2, br * 2);
+    x.strokeStyle = "rgba(0,0,0,.42)"; x.lineWidth = 3; for (let i = -5; i <= 5; i++) { x.beginPath(); x.moveTo(bx - br, by + i * 36); x.lineTo(bx + br, by + i * 36); x.stroke(); x.beginPath(); x.ellipse(bx, by, Math.abs(i) * 34 + 2, br, 0, 0, Math.PI * 2); x.stroke(); }
+    const hl = x.createRadialGradient(bx - br * .4, by - br * .45, 4, bx - br * .4, by - br * .45, br * 1.1); hl.addColorStop(0, "rgba(255,255,255,.65)"); hl.addColorStop(.35, "rgba(255,255,255,.1)"); hl.addColorStop(1, "rgba(0,0,0,.45)"); x.fillStyle = hl; x.fillRect(bx - br, by - br, br * 2, br * 2); x.restore();
+    brand(x, E, L, 46, "#FFFFFF");
+    x.textAlign = "left"; x.fillStyle = "#FFFFFF"; const ts = fit(x, E.cfg.title || "Party", 800, D, 80, 40, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, E.cfg.title || "Party", maxW, 3); tl.forEach((l, i) => { x.save(); x.shadowColor = c2; x.shadowBlur = 24; x.fillText(l, L, 188 + i * (ts + 6)); x.restore(); });
+    holder(x, E, L, 188 + (tl.length - 1) * (ts + 6) + 60, maxW, c2, "#FFFFFF", 52);
+    facts(x, E, L, H - 232, maxW + 20, c2, "#FFFFFF", true);
+    foot(x, E, L, H - 36, "#FFFFFF", E.tw);
+    stubGlass(x, E, "rgba(0,0,0,.5)", "#FFFFFF", c2);
+  },
+  /* striped wall with a taped, tilted photo */
+  polaroid(x, E) {
+    const { H, sx, L, c1, c2, D } = E, px = sx - 250, py = 350, maxW = px - 190 - L;
+    x.fillStyle = c1; x.fillRect(0, 0, sx, H);
+    x.save(); x.beginPath(); x.rect(0, 0, sx, H); x.clip(); x.rotate(-.35); x.fillStyle = rgba(c2, .16); for (let i = -6; i < 30; i++) x.fillRect(i * 150, -400, 70, 2400); x.restore();
+    brand(x, E, L, 44, "#FFFFFF"); pill(x, E, px - 150, 52, c2);
+    x.textAlign = "left"; x.fillStyle = "#FFFFFF"; const ts = fit(x, E.cfg.title || "Party", 800, D, 80, 40, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, E.cfg.title || "Party", maxW, 3); tl.forEach((l, i) => x.fillText(l, L, 196 + i * (ts + 6)));
+    holder(x, E, L, 196 + (tl.length - 1) * (ts + 6) + 60, maxW, c2, "#FFFFFF", 52);
+    facts(x, E, L, H - 232, maxW + 20, c2, "#FFFFFF", true);
+    foot(x, E, L, H - 36, "#FFFFFF", E.tw);
+    x.save(); x.translate(px, py); x.rotate(.1); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 30; x.shadowOffsetY = 12; x.fillStyle = "#FFFFFF"; x.fillRect(-170, -250, 340, 440); x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetY = 0;
+    x.save(); x.beginPath(); x.rect(-148, -228, 296, 296); x.clip(); art(x, E, -148, -228, 296, 296); x.restore();
+    x.fillStyle = c1; x.font = "800 30px " + D; x.textAlign = "center"; x.fillText(E.cfg.date ? fmtDay(E.cfg.date) : "Party time", 0, 128); x.fillStyle = c2; x.fillRect(-60, 146, 120, 8);
+    x.fillStyle = rgba(c2, .85); x.save(); x.rotate(-.12); x.fillRect(-60, -270, 120, 44); x.restore(); x.restore();
+    stub(x, E, mix(c1, "#FFFFFF", .93), c1, c1);
+  }
+});
+const okColor = (v, d) => (HEX.test(String(v || "")) ? String(v) : d);
+/** t = {name, code, issuedAt (Date|string)}, cfg = settings plus design, c1, c2. scale below 1 makes a small preview. */
+export async function renderTicket(t, cfg, scale) {
+  scale = scale || 1; await ensureFonts();
+  const c = document.createElement("canvas"); c.width = Math.round(W * scale); c.height = Math.round(H * scale); const x = c.getContext("2d"); x.scale(scale, scale);
+  const c1 = okColor(cfg.c1, DEFAULTS.c1), c2 = okColor(cfg.c2, DEFAULTS.c2), design = DRAW[cfg.design] ? cfg.design : DEFAULTS.design;
+  const [mark, tw, td] = await Promise.all([tixoraImg(), tendoImg("#ffffff"), tendoImg("#10161A")]);
   let img = null; if (cfg.bg) { try { img = await loadImg(cfg.bg); } catch (e) { img = null; } }
-  const D = '"Bricolage Grotesque","Trebuchet MS",sans-serif', B = '"DM Sans",system-ui,sans-serif', M = "ui-monospace,Menlo,Consolas,monospace";
-  const sx = W - STUB, L = 76, maxW = sx - L - 70;
-  x.save(); ticketPath(x); x.clip(); drawBackground(x, t.code, img); x.fillStyle = "#F3F8F5"; x.fillRect(sx, 0, STUB, H); x.restore();
-  x.save(); ticketPath(x); x.clip(); x.strokeStyle = "rgba(14,59,67,.35)"; x.lineWidth = 3; x.setLineDash([12, 12]); x.beginPath(); x.moveTo(sx, 34); x.lineTo(sx, H - 34); x.stroke(); x.setLineDash([]); x.restore();
-  x.textBaseline = "alphabetic"; x.textAlign = "left";
-  if (mark) x.drawImage(mark, L, 46, 84, 56); x.fillStyle = "#fff"; x.font = "800 34px " + D; spaced(x, 2); x.fillText("TIXORA", L + 104, 92); spaced(x, 0);
-  const pill = "ADMIT ONE"; x.font = "700 22px " + B; spaced(x, 4); const pw = x.measureText(pill).width + 44;
-  x.fillStyle = "#FF7A45"; x.beginPath(); x.roundRect ? x.roundRect(sx - 70 - pw, 56, pw, 48, 24) : x.rect(sx - 70 - pw, 56, pw, 48); x.fill();
-  x.fillStyle = "#1A0A00"; x.fillText(pill, sx - 70 - pw + 24, 88); spaced(x, 0);
-  x.fillStyle = "#FFFFFF"; const ts = fit(x, cfg.title || "Event", 800, D, 82, 48, maxW); x.font = "800 " + ts + "px " + D;
-  const tl = wrap(x, cfg.title || "Event", maxW, 2), ty = 190; tl.forEach((l, i) => x.fillText(l, L, ty + i * (ts + 8)));
-  let y = ty + (tl.length - 1) * (ts + 8);
-  y += 62; x.fillStyle = "#FF7A45"; x.font = "700 20px " + B; spaced(x, 5); x.fillText("ISSUED TO" + (t.cat ? "  ·  " + String(t.cat).toUpperCase() : ""), L, y); spaced(x, 0);
-  const ns = fit(x, t.name, 700, D, 62, 34, maxW); x.fillStyle = "#fff"; x.font = "700 " + ns + "px " + D; x.fillText(t.name, L, y + ns + 8);
-  if (cfg.contact) { x.font = "500 30px " + B; x.fillStyle = "rgba(255,255,255,.88)"; x.fillText("Contact  " + cfg.contact, L, y + ns + 56); }
-  if (cfg.quote) { x.font = "italic 500 27px " + B; x.fillStyle = "rgba(255,255,255,.82)"; const ql = wrap(x, "“" + cfg.quote + "”", maxW, 2); const qb = H - 218; ql.forEach((l, i) => x.fillText(l, L, qb - (ql.length - 1 - i) * 36)); }
   const issued = new Date(t.issuedAt);
-  const cols = [["DATE ISSUED", fmtDate(issued)]]; if (cfg.date) cols.push(["EVENT DATE", fmtDay(cfg.date)]); if (cfg.location) cols.push(["LOCATION", cfg.location]);
-  const cw = maxW / cols.length;
-  cols.forEach((col, i) => { const cx = L + i * cw; x.fillStyle = "#FF7A45"; x.font = "700 18px " + B; spaced(x, 4); x.fillText(col[0], cx, H - 146); spaced(x, 0);
-    x.fillStyle = "#fff"; const vs = fit(x, col[1], 600, B, 28, 18, cw - 24); x.font = "600 " + vs + "px " + B; x.fillText(wrap(x, col[1], cw - 24, 1)[0], cx, H - 108); });
-  if (tendoW) x.drawImage(tendoW, L, H - 88, 27, 48); x.fillStyle = "rgba(255,255,255,.72)"; x.font = "500 19px " + B; x.fillText("Powered by Tendo's Tech  ·  © " + (isNaN(issued) ? new Date() : issued).getFullYear() + " Tendoprosper Tech", L + 42, H - 50);
-  const mx = sx + STUB / 2; x.textAlign = "center";
-  x.fillStyle = "#566F68"; x.font = "700 20px " + B; spaced(x, 5); x.fillText("PERSONAL NUMBER", mx, 150); spaced(x, 0);
-  x.fillStyle = "#FFFFFF"; x.strokeStyle = "#0E3B43"; x.lineWidth = 5; x.beginPath(); x.roundRect ? x.roundRect(mx - 175, 190, 350, 230, 26) : x.rect(mx - 175, 190, 350, 230); x.fill(); x.stroke();
-  x.fillStyle = "#0A2F36"; spaced(x, 8); const cs = fit(x, t.code, 800, M, 128, 60, 300); x.font = "800 " + cs + "px " + M; x.fillText(t.code, mx + 4, 190 + 115 + cs * .33); spaced(x, 0);
-  x.fillStyle = "#566F68"; x.font = "500 22px " + B; x.fillText("Show this number at the gate", mx, H - 190);
-  if (mark) x.drawImage(mark, mx - 42, H - 128, 84, 56); x.fillStyle = "#0A2F36"; x.font = "800 22px " + D; spaced(x, 3); x.fillText("TIXORA", mx, H - 40); spaced(x, 0);
-  x.textAlign = "left";
+  const E = { t, cfg, img, mark, tw, td, c1, c2, W, H, STUB, sx: W - STUB, L: 76, issued, year: (isNaN(issued) ? new Date() : issued).getFullYear(),
+    D: '"Bricolage Grotesque","Trebuchet MS",sans-serif', B: '"DM Sans",system-ui,sans-serif', M: "ui-monospace,Menlo,Consolas,monospace" };
+  x.save(); ticketPath(x); x.clip(); x.textBaseline = "alphabetic"; x.textAlign = "left"; DRAW[design](x, E); x.restore();
   return c;
+}
+/* ---------- design picker (admin) ---------- */
+const SAMPLE = { name: "Amina Namukasa", code: "K7M2Q", issuedAt: new Date() };
+/** Draws a row of small ticket previews, one per design, plus two colour pickers. st = {design, c1, c2} is changed in place. */
+export function designPicker(host, st, opts) {
+  opts = opts || {}; host.replaceChildren();
+  const thumbs = {}, btns = {}; let timer = 0, seq = 0;
+  const grid = h("div", { class: "dgrid", role: "radiogroup", "aria-label": "Ticket design" });
+  const mark = () => DESIGNS.forEach((d) => btns[d.id].setAttribute("aria-checked", String(st.design === d.id)));
+  let lastGroup = "";
+  DESIGNS.forEach((d) => {
+    if (d.group !== lastGroup) { lastGroup = d.group; grid.append(h("div", { class: "dgroup", text: d.group })); }
+    const cv = h("canvas", { class: "dthumb", width: 352, height: 158, "aria-hidden": "true" }); thumbs[d.id] = cv;
+    btns[d.id] = h("button", { type: "button", class: "dopt", role: "radio", "aria-checked": "false", "aria-label": d.name + " design", onclick: () => { st.design = d.id; mark(); opts.onChange && opts.onChange(); } }, cv, h("span", { text: d.name }));
+    grid.append(btns[d.id]);
+  });
+  const col = (key, label) => { const i = h("input", { type: "color", id: "dz" + key + Math.random().toString(36).slice(2, 6), value: st[key], "aria-label": label });
+    i.addEventListener("input", () => { st[key] = i.value; paint(); opts.onChange && opts.onChange(); }); return { i, w: h("label", { class: "dcol" }, i, h("span", { text: label })) }; };
+  const a = col("c1", "Main colour"), b = col("c2", "Accent colour");
+  const reset = h("button", { type: "button", class: "btn small", text: "Reset colours", onclick: () => { st.c1 = DEFAULTS.c1; st.c2 = DEFAULTS.c2; a.i.value = st.c1; b.i.value = st.c2; paint(); opts.onChange && opts.onChange(); } });
+  host.append(grid, h("div", { class: "dcols" }, a.w, b.w, reset)); mark();
+  async function run() { const my = ++seq; const base = { ...(opts.cfg ? opts.cfg() : {}), c1: st.c1, c2: st.c2 };
+    for (const d of DESIGNS) { let c; try { c = await renderTicket({ ...SAMPLE, issuedAt: new Date() }, { ...base, design: d.id }, .22); } catch (e) { return; } if (my !== seq) return; const cx = thumbs[d.id].getContext("2d"); cx.clearRect(0, 0, 352, 158); cx.drawImage(c, 0, 0); } }
+  function paint() { clearTimeout(timer); timer = setTimeout(run, 120); }
+  paint();
+  return { refresh: paint };
 }
 const safeName = (s) => s.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().replace(/\s+/g, "-").slice(0, 40) || "ticket";
 export function downloadTicket(canvas, t) {
@@ -206,7 +447,7 @@ export function readImage(file, cw, limit) {
     const fr = new FileReader();
     fr.onerror = () => rej(new Error("read"));
     fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("read")); im.onload = () => {
-      const ch = Math.round(cw * 720 / 1600), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+      const ch = Math.round(cw * 3 / 4), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
       const sc = Math.max(cw / im.width, ch / im.height); cv.getContext("2d").drawImage(im, (cw - im.width * sc) / 2, (ch - im.height * sc) / 2, im.width * sc, im.height * sc);
       let out = ""; for (const q of [.8, .65, .5, .4, .3]) { out = cv.toDataURL("image/jpeg", q); if (out.length < limit) break; }
       out.length < limit ? res(out) : rej(new Error("big")); }; im.src = fr.result; };
@@ -214,7 +455,7 @@ export function readImage(file, cw, limit) {
   });
 }
 
-export const LOGO_SVG = '<img class="logo" src="' + BASE + 'brand/tixora-mark.png" alt="Tixora" width="60" height="40">';
+export const LOGO_SVG = '<img class="logo" src="' + TIXORA_MARK + '" alt="Tixora" width="60" height="40">';
 export function setupNotice() {
   return "This site is not connected to its database yet. Open firebase-config.js and paste your Firebase settings (README, step 3).";
 }

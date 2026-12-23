@@ -6,7 +6,7 @@
 <title>Tixora Staff</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest-staff.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEc0lEQVR4XsWXf2hVZRjHP+85597du+2uzc2ZPzBHm5Spi6CYEjHRmimLtrAcldDWFqYmRKMfaMvAShoZig0jCDFB/7BJghgR2AKd/ZBltkXhb6dNnVPvbvfHuee88Z7b1j33bhKWu1843Hufc97n+T7f93me9x7BCJBSypHs/xVCCJHqw2W4VYHTgiYR0YZujlVwheRYDoGxDJ6a8LACmYLIRPbJyLgCGSdgJMsRjkR5bXMb7Qc6iITD2Pa/Gwe2lE4/j9DmaJrA5/dTU/kQ761ajt+X5doCVw2seLeVHV9+jYybo9ake0YJJJIsj4e4ZWHb9qjrNI+Xp6vms+X1V0YnMH7eQsx4nLhlpwRKQBMCTUvsmvpUv8PRKPfcWUJf/wBXrl3DMIy0tQllJIZucPnAfhcB1xboQidOnPzcXJSmuqY5iy0rkVnUNIlEo44tGAop0VG+1eAeUkZpomzJu6fuKZuh6WkKuQhEpU0gN4+ju7aRnxcgFA47ivizfGR5PbRu20HzB5vx+3282dTAnPKZNLSsd55RpDQBYTsRPPvv8lZVpOyWFFh6es27CKx57ln2fXuI5k1tmJEwTUtqmVs+i7UfbXUk/v3MObL9PkeRR+Y8QMXsmRQW3EY0ZjoZBi2YnSfwa5KuIBgCPBrYmk55SQm1CyrTz4XUQRSNxZjXtJLOjoN83PoODTXVTFtcw5kfu6C4mMKiQoKDg+i6zh2TJnL87DnunV7K8b4rrCoK8kapgVdAe5+kvkc6wStm3M3eTe/j9XjSCLg0UcGzvF5amurRiwqdbJW0s0tLeevttTy5qIr+votMmzyJl5+p4/bCcQjLImILZuRCS4nAC8QtqJkseHyCTtDWeGnpE05w5T8Vri0YguqC5LY6feEPVtYtoeWFBgYGrrJ+9YuUTy/jvqXLVDs4rXizcCmgso+ZJlt27UbY/7SiZdvUrm7mh+5f2df2IWVTp1D5/HJ+OXESj9eLT0i6Q7DupETlaOjQ3ivZ02cR0Gw27dzt+FX+U+EisPGzncxvXMXh7h6wLDXanOcD2dn8eeky+w92Yug6PSdO0Xn0GAWBgDN8VP6q6hWB+w9LKr6zqTsmMW3QbIvO7h7Hr/KfClcRjn+4mmg4gqFBzLSYOnECxeMKOPTTzzz64Fz2bNzgkFg4t4JPPv+CxnXrycnO4a6SqU6XXAteJyb0Udswy+/j0ld7Rz8NdctGExLLlhiGzqnzF/jm+yNOtW9d8yodR7pY1LiCDZ9up76mmmWPLSYcGhyejqr//Rrk6GruJS4FZVd+lf8bKlBUuZC4FXcmnJpeatwqifMDAfJyc+i9eAlTVbIQTJlQ7NxXbTirrJS+/is3NYpdNfBU1QLQPYl9lRJL1QFweeAqv506jWmaaIaB0DRO9p7n+Nlep73U9+uh0DBhtTb5cg4p3ZPwnwJXDdzoOFbzIPkkHDp6le1/O44zgYz/I8o8gZFel8YKKnbmFVDZZkKFoZjDCowlieRYaa/LCrfqbWmkJP8CyysXhu18dPoAAAAASUVORK5CYII=">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,7 +45,9 @@
     <div class="pad">
       <h2>This account is not staff yet</h2>
       <p class="hint" style="margin:0;font-size:1rem" id="deniedText"></p>
-      <button class="btn" id="btnAgain" type="button" style="align-self:flex-start">Check again</button>
+      <p class="hint" style="margin:0;font-size:1rem" id="deniedHow"></p>
+      <div class="btns"><a class="btn primary" id="deniedWa" target="_blank" rel="noopener" href="#">Message us on WhatsApp</a>
+      <button class="btn" id="btnAgain" type="button">Check again</button></div>
     </div>
   </section>
 
@@ -79,6 +81,7 @@
       <button type="button" data-t="create" aria-pressed="false">Create</button>
       <button type="button" data-t="list" aria-pressed="false">Tickets</button>
       <button type="button" data-t="entry" aria-pressed="false">Entry</button>
+      <button type="button" data-t="mine" aria-pressed="false">My event</button>
     </nav>
 
     <!-- Overview -->
@@ -114,6 +117,24 @@
       <section class="card"><ul class="list" id="listBody"></ul></section>
     </section>
 
+    <!-- My event -->
+    <section id="tMine" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>My event</h1><p>These details go on the tickets you make. The design and colours are chosen by the admin.</p></div>
+      <section class="card"><form class="pad" id="fMine" novalidate>
+        <div class="field"><label for="mTitle">Event title</label><input type="text" id="mTitle" maxlength="80"></div>
+        <div class="field"><label for="mDate">Event date</label><input type="date" id="mDate"></div>
+        <div class="field"><label for="mPhone">Host phone number</label><input type="tel" id="mPhone" maxlength="24" inputmode="tel" placeholder="+256 7XX XXX XXX"></div>
+        <div class="field"><label for="mBg">Picture on the ticket</label>
+          <img class="bgprev" id="mBgPrev" alt="Picture preview" hidden>
+          <input type="file" id="mBg" accept="image/jpeg,image/png,image/webp">
+          <span class="hint">Optional. A box left empty uses the admin's main details.</span>
+          <button class="btn small danger" type="button" id="mBgClear" hidden style="align-self:flex-start">Remove picture</button></div>
+        <div class="field"><label>How your ticket will look</label><canvas class="mine-prev" id="mPrev" width="800" height="360" role="img" aria-label="Preview of your ticket"></canvas></div>
+        <div class="err" id="mErr" role="alert"></div>
+        <button class="btn primary" type="submit">Save my event</button>
+      </form></section>
+    </section>
+
     <!-- Entry -->
     <section id="tEntry" class="wrap" style="padding:0" hidden>
       <div class="page-h"><h1>Handle entry</h1><p>Check a personal number or tick a name when the person walks in.</p></div>
@@ -144,7 +165,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, writeBatch, query, where, serverTimestamp, DEFAULTS, cleanSettings, cleanProfile, effCfg, supportFor, isOn, expired, waShareUrl, shareTicketImage, setupInstall, PAGE, $, h, fmtDate, fmtTime, initials, plain, newCode, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
+import { readImage, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, writeBatch, query, where, serverTimestamp, DEFAULTS, cleanSettings, cleanProfile, effCfg, supportFor, isOn, expired, waShareUrl, shareTicketImage, setupInstall, PAGE, $, h, fmtDate, fmtTime, initials, plain, newCode, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 $("#logo").innerHTML = LOGO_SVG; setupInstall();
@@ -194,12 +215,18 @@ function update() {
   const cf = $("#catField"); cf.hidden = !S.cfg.cats.length;
   if (S.cfg.cats.length && $("#fCat").dataset.sig !== S.cfg.cats.join("|")) { $("#fCat").dataset.sig = S.cfg.cats.join("|"); $("#fCat").replaceChildren(...S.cfg.cats.map((c) => h("option", { value: c, text: c }))); }
   if (viewOnly() && (S.tab === "create")) S.tab = "home";
-  document.querySelector('#tabs [data-t="create"]').hidden = viewOnly(); $("#goCreate").hidden = viewOnly();
+  document.querySelector('#tabs [data-t="create"]').hidden = viewOnly(); document.querySelector('#tabs [data-t="mine"]').hidden = viewOnly(); $("#goCreate").hidden = viewOnly();
   if (want && S.unsubT && S.subEv !== S.cfg.evId + "|" + (S.prof && S.prof.seeAll)) { S.unsubT(); S.unsubT = null; S.loaded = false; S.tickets = []; S.retired = new Set(); }
   if (want && !S.unsubT) subscribe();
   if (!want && S.unsubT) { S.unsubT(); S.unsubT = null; S.loaded = false; S.tickets = []; S.retired = new Set(); }
   $("#denied").hidden = !(ready && (!S.prof || (S.cfg.staffOpen && S.denied)));
-  if (!$("#denied").hidden) $("#deniedText").textContent = (u.email || "This account") + " has not been added as staff. Ask the admin to add this email, then tap Check again.";
+  if (!$("#denied").hidden) {
+    const sp = supportFor(S.cfg, null);
+    $("#deniedText").textContent = (u.email || "This account") + " is not staff yet. We have sent your request to the admin. You will be able to use Tixora as soon as the admin accepts you.";
+    $("#deniedHow").textContent = "To become staff, subscribe " + sp.fee + " by Airtel Money to " + sp.number + ", then message us on WhatsApp. When you are accepted, tap Check again.";
+    $("#deniedWa").href = "https://wa.me/" + sp.number.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello, I signed in to Tixora with " + (u.email || "my Google account") + " and would like to become staff.");
+    sendRequest(u);
+  }
   $("#app").hidden = !(want && S.loaded);
   const sub = $("#cSub"); if (S.prof) sub.textContent = (S.prof.max ? "You have made " + S.prof.made + " of " + S.prof.max + " tickets allowed. " : "The ticket is saved under your name. ") + (S.cfg.capacity ? Math.max(0, S.cfg.capacity - S.tickets.length) + " seats left." : "");
   render();
@@ -224,7 +251,7 @@ function render() {
   const T = S.tickets, inN = T.filter((t) => t.entered).length;
   $("#count").textContent = T.length.toLocaleString(); $("#miniIn").textContent = inN; $("#miniOut").textContent = T.length - inN;
   $("#miniMine").textContent = T.filter((t) => t.by === me()).length + (S.prof && S.prof.max ? " / " + S.prof.max : "");
-  ["home", "create", "list", "entry"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
+  ["home", "create", "list", "entry", "mine"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
   document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === S.tab)));
   renderRecent(); renderList(); renderEntry();
 }
@@ -279,7 +306,7 @@ async function removeTicket(code) {
   try { await setDoc(doc(db, "tickets", code), { removed: true, removedAt: new Date().toISOString() }); toast("Ticket removed"); } catch (e) { toast("Could not remove. Check your connection."); }
   render();
 }
-function go(t) { S.tab = t; render(); window.scrollTo(0, 0); }
+function go(t) { S.tab = t; if (t === "mine") fillMine(); render(); window.scrollTo(0, 0); }
 $("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(b.dataset.t); });
 $("#goCreate").addEventListener("click", () => go("create"));
 $("#seeAll").addEventListener("click", () => go("list"));
@@ -351,6 +378,41 @@ $("#tClose").addEventListener("click", () => { $("#pv").hidden = true; });
 setInterval(() => { if (S.prof && S.prof.untilMs) update(); }, 60000);
 
 try { $("#tendoMark").innerHTML = TENDO_SVG("currentColor"); } catch (e) {}
+
+/* ---------- my event ---------- */
+let mBg = "", mTimer = 0, mSeq = 0;
+const mBgUI = () => { $("#mBgPrev").hidden = !mBg; if (mBg) $("#mBgPrev").src = mBg; $("#mBgClear").hidden = !mBg; };
+const mNow = () => ({ ...(S.prof || {}), title: $("#mTitle").value.trim(), date: $("#mDate").value, phone: $("#mPhone").value.trim(), bg: mBg });
+async function drawMine() {
+  const my = ++mSeq; let c; try { c = await renderTicket({ name: "Amina Namukasa", code: "K7M2Q", issuedAt: new Date() }, effCfg(S.cfg, mNow()), .5); } catch (e) { return; }
+  if (my !== mSeq) return; const cx = $("#mPrev").getContext("2d"); cx.clearRect(0, 0, 800, 360); cx.drawImage(c, 0, 0);
+}
+const mPaint = () => { clearTimeout(mTimer); mTimer = setTimeout(drawMine, 120); };
+function fillMine() {
+  const p = S.prof || {}; $("#mTitle").value = p.title || ""; $("#mDate").value = p.date || ""; $("#mPhone").value = p.phone || ""; mBg = p.bg || "";
+  $("#mTitle").placeholder = S.cfg.title || ""; $("#mBg").value = ""; mBgUI(); $("#mErr").textContent = ""; mPaint();
+}
+["mTitle", "mDate", "mPhone"].forEach((id) => $("#" + id).addEventListener("input", mPaint));
+$("#mBgClear").addEventListener("click", () => { mBg = ""; $("#mBg").value = ""; mBgUI(); mPaint(); });
+$("#mBg").addEventListener("change", async (e) => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try { mBg = await readImage(f, 1000, 250000); $("#mErr").textContent = ""; mBgUI(); mPaint(); }
+  catch (err) { $("#mErr").textContent = err.message === "big" ? "That picture is too detailed. Try a smaller or simpler one." : "That file could not be read as a picture."; }
+});
+$("#fMine").addEventListener("submit", async (e) => {
+  e.preventDefault(); const v = mNow();
+  if (v.phone && !/^\+?[0-9][0-9 ()-]{6,18}$/.test(v.phone)) { $("#mErr").textContent = "Enter the phone number like +256 7XX XXX XXX, or leave it empty."; return; }
+  try { await updateDoc(doc(db, "staff", me()), { title: v.title.slice(0, 80), date: v.date, phone: v.phone, bg: mBg || "" }); $("#mErr").textContent = ""; toast("Your event details are saved"); }
+  catch (err) { $("#mErr").textContent = "Could not save. Check your connection and that your access is on."; }
+});
+
+/* A signed-in person who is not staff leaves a request for the admin, once per sign-in. */
+let reqSent = "";
+async function sendRequest(u) {
+  const email = (u.email || "").toLowerCase(); if (!email || reqSent === email || S.prof) return; reqSent = email;
+  const nm = String(u.displayName || email.split("@")[0]).trim().slice(0, 60); const name = nm.length >= 2 ? nm : email.slice(0, 60);
+  try { await setDoc(doc(db, "requests", email), { name, phone: "", email, note: "Signed in with Google", createdAt: serverTimestamp() }); } catch (e) { /* already requested, or no connection */ }
+}
 </script>
 </body>
 </html>

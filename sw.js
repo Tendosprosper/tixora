@@ -1,6 +1,6 @@
 // Tixora service worker. Keeps the app files so it opens like an app.
 // Pages and scripts always try the network first, so an update shows up as soon as you are online.
-const CACHE = "tt-v2";
+const CACHE = "tt-v5";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {

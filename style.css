@@ -113,3 +113,14 @@ a.btn.primary{color:var(--btn-fg)}
 .tabs.six button{font-size:.72rem;padding:0 1px}
 
 .foot .tm{display:inline-block;width:14px;height:25px;vertical-align:-7px;margin-right:6px;opacity:.8}.foot .tm svg{width:100%;height:100%;display:block}
+
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.dopt{display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer;text-align:center}
+.dopt canvas{width:100%;height:auto;display:block;border-radius:8px;background:var(--surface-2)}
+.dopt[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent)}
+.dopt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dcols{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+.dcol{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.92rem}
+.dcol input[type=color]{width:48px;height:48px;padding:2px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.mine-prev{width:100%;height:auto;display:block;border-radius:12px;background:var(--surface-2)}
+.dgroup{grid-column:1/-1;font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}

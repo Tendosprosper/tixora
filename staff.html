@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest-staff.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEc0lEQVR4XsWXf2hVZRjHP+85597du+2uzc2ZPzBHm5Spi6CYEjHRmimLtrAcldDWFqYmRKMfaMvAShoZig0jCDFB/7BJghgR2AKd/ZBltkXhb6dNnVPvbvfHuee88Z7b1j33bhKWu1843Hufc97n+T7f93me9x7BCJBSypHs/xVCCJHqw2W4VYHTgiYR0YZujlVwheRYDoGxDJ6a8LACmYLIRPbJyLgCGSdgJMsRjkR5bXMb7Qc6iITD2Pa/Gwe2lE4/j9DmaJrA5/dTU/kQ761ajt+X5doCVw2seLeVHV9+jYybo9ake0YJJJIsj4e4ZWHb9qjrNI+Xp6vms+X1V0YnMH7eQsx4nLhlpwRKQBMCTUvsmvpUv8PRKPfcWUJf/wBXrl3DMIy0tQllJIZucPnAfhcB1xboQidOnPzcXJSmuqY5iy0rkVnUNIlEo44tGAop0VG+1eAeUkZpomzJu6fuKZuh6WkKuQhEpU0gN4+ju7aRnxcgFA47ivizfGR5PbRu20HzB5vx+3282dTAnPKZNLSsd55RpDQBYTsRPPvv8lZVpOyWFFh6es27CKx57ln2fXuI5k1tmJEwTUtqmVs+i7UfbXUk/v3MObL9PkeRR+Y8QMXsmRQW3EY0ZjoZBi2YnSfwa5KuIBgCPBrYmk55SQm1CyrTz4XUQRSNxZjXtJLOjoN83PoODTXVTFtcw5kfu6C4mMKiQoKDg+i6zh2TJnL87DnunV7K8b4rrCoK8kapgVdAe5+kvkc6wStm3M3eTe/j9XjSCLg0UcGzvF5amurRiwqdbJW0s0tLeevttTy5qIr+votMmzyJl5+p4/bCcQjLImILZuRCS4nAC8QtqJkseHyCTtDWeGnpE05w5T8Vri0YguqC5LY6feEPVtYtoeWFBgYGrrJ+9YuUTy/jvqXLVDs4rXizcCmgso+ZJlt27UbY/7SiZdvUrm7mh+5f2df2IWVTp1D5/HJ+OXESj9eLT0i6Q7DupETlaOjQ3ivZ02cR0Gw27dzt+FX+U+EisPGzncxvXMXh7h6wLDXanOcD2dn8eeky+w92Yug6PSdO0Xn0GAWBgDN8VP6q6hWB+w9LKr6zqTsmMW3QbIvO7h7Hr/KfClcRjn+4mmg4gqFBzLSYOnECxeMKOPTTzzz64Fz2bNzgkFg4t4JPPv+CxnXrycnO4a6SqU6XXAteJyb0Udswy+/j0ld7Rz8NdctGExLLlhiGzqnzF/jm+yNOtW9d8yodR7pY1LiCDZ9up76mmmWPLSYcGhyejqr//Rrk6GruJS4FZVd+lf8bKlBUuZC4FXcmnJpeatwqifMDAfJyc+i9eAlTVbIQTJlQ7NxXbTirrJS+/is3NYpdNfBU1QLQPYl9lRJL1QFweeAqv506jWmaaIaB0DRO9p7n+Nlep73U9+uh0DBhtTb5cg4p3ZPwnwJXDdzoOFbzIPkkHDp6le1/O44zgYz/I8o8gZFel8YKKnbmFVDZZkKFoZjDCowlieRYaa/LCrfqbWmkJP8CyysXhu18dPoAAAAASUVORK5CYII=">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tixora">
@@ -104,7 +104,7 @@
       <div class="page-h"><h1>Create ticket</h1><p id="cSub">The ticket is saved under your name.</p></div>
       <section class="card"><form class="pad" id="fCreate" novalidate>
         <div class="field"><label for="fName">Full name</label><input type="text" id="fName" maxlength="60" autocomplete="off" placeholder="e.g. Grace Nakato"></div>
-        <div class="field" id="catField" hidden><label for="fCat">Ticket type</label><select class="search" id="fCat"></select></div>
+        <div class="field" id="catField"><label id="catLbl">Guest type</label><div class="seg" id="fCatSeg" role="radiogroup" aria-labelledby="catLbl"></div><span class="hint">VIP and VVIP guests get a bold gold tag on their ticket.</span></div>
         <div class="err" id="cErr" role="alert"></div>
         <button class="btn primary" type="submit" id="cGo">Create &amp; download</button>
       </form></section>
@@ -165,7 +165,7 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { readImage, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, writeBatch, query, where, serverTimestamp, DEFAULTS, cleanSettings, cleanProfile, effCfg, supportFor, isOn, expired, waShareUrl, shareTicketImage, setupInstall, PAGE, $, h, fmtDate, fmtTime, initials, plain, newCode, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
+import { readImage, catTag, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, writeBatch, query, where, serverTimestamp, DEFAULTS, cleanSettings, cleanProfile, effCfg, supportFor, isOn, expired, waShareUrl, shareTicketImage, setupInstall, PAGE, $, h, fmtDate, fmtTime, initials, plain, newCode, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 $("#logo").innerHTML = LOGO_SVG; setupInstall();
@@ -212,8 +212,7 @@ function update() {
   const want = ready && !!S.prof && S.cfg.staffOpen && !S.denied;
   $("#offCard").hidden = !(want && S.loaded && viewOnly());
   const ex = expired(S.prof); $("#offTitle").textContent = ex ? "Your subscription has ended" : "Your access is paused"; $("#offText").textContent = (ex ? "Your access ended on " + S.prof.until + ". " : "") + "You can still see tickets, but you cannot create, tick or remove them until you subscribe.";
-  const cf = $("#catField"); cf.hidden = !S.cfg.cats.length;
-  if (S.cfg.cats.length && $("#fCat").dataset.sig !== S.cfg.cats.join("|")) { $("#fCat").dataset.sig = S.cfg.cats.join("|"); $("#fCat").replaceChildren(...S.cfg.cats.map((c) => h("option", { value: c, text: c }))); }
+  buildTypes();
   if (viewOnly() && (S.tab === "create")) S.tab = "home";
   document.querySelector('#tabs [data-t="create"]').hidden = viewOnly(); document.querySelector('#tabs [data-t="mine"]').hidden = viewOnly(); $("#goCreate").hidden = viewOnly();
   if (want && S.unsubT && S.subEv !== S.cfg.evId + "|" + (S.prof && S.prof.seeAll)) { S.unsubT(); S.unsubT = null; S.loaded = false; S.tickets = []; S.retired = new Set(); }
@@ -273,7 +272,7 @@ function renderList() {
       : h("div", { class: "btns" }, h("button", { class: "btn small", type: "button", text: "View / download", onclick: () => showTicket(t) }),
           viewOnly() ? null : h("button", { class: "btn small", type: "button", text: "Remove", "aria-label": "Remove ticket for " + t.name, onclick: () => { S.confirm = t.code; renderList(); } }));
     body.append(h("li", { class: "row" }, h("div", { class: "av", text: initials(t.name) }),
-      h("div", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }), "  ·  " + fmtDate(t.issuedAt) + (t.cat ? "  ·  " + t.cat : ""))), acts));
+      h("div", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }), "  ·  " + fmtDate(t.issuedAt) + (t.cat ? "  ·  " : ""), t.cat ? catTag(t.cat) : null)), acts));
   });
   const mb = more("list", totalL, renderList); if (mb) body.append(h("li", null, mb));
 }
@@ -324,7 +323,7 @@ $("#fCreate").addEventListener("submit", async (e) => {
   if (viewOnly()) { creating = false; $("#cGo").disabled = false; $("#cErr").textContent = "Your access is paused."; return; }
   if (S.prof && S.prof.max && S.prof.made >= S.prof.max) { creating = false; $("#cGo").disabled = false; $("#cErr").textContent = "You have reached your limit of " + S.prof.max + " tickets. Contact the admin to raise it."; return; }
   if (S.cfg.capacity && S.tickets.length >= S.cfg.capacity) { creating = false; $("#cGo").disabled = false; $("#cErr").textContent = "The event is full (" + S.cfg.capacity + " tickets)."; return; }
-  const cat = S.cfg.cats.length ? $("#fCat").value : "";
+  const cat = S.guest || "";
   const used = new Set([...S.tickets.map((t) => t.code), ...S.retired]); let code = null;
   for (let i = 0; i < 8 && !code; i++) {
     let c; do { c = newCode(); } while (used.has(c));
@@ -338,10 +337,16 @@ $("#fCreate").addEventListener("submit", async (e) => {
   }
   creating = false; $("#cGo").disabled = false;
   if (!code) { $("#cErr").textContent = "The ticket could not be created. Check your connection. Your access may be paused or you may have reached your limit."; return; }
-  $("#fName").value = ""; await showTicket({ name, code, cat, issuedAt: new Date() }, true);
+  $("#fName").value = ""; S.guest = ""; buildTypes(true); await showTicket({ name, code, cat, issuedAt: new Date() }, true);
 });
 
 /* ---------- check number ---------- */
+function buildTypes(force) {
+  const extra = S.cfg.cats.filter((c) => !/^(regular|vip|vvip)$/i.test(c)), sig = extra.join("|") + "#" + (S.guest || ""), box = $("#fCatSeg");
+  if (!force && box.dataset.sig === sig) return; box.dataset.sig = sig;
+  const types = [["", "Regular"], ["VIP", "VIP"], ["VVIP", "VVIP"], ...extra.map((c) => [c, c])];
+  box.replaceChildren(...types.map(([v, t]) => h("button", { type: "button", class: "segb" + (v === "VVIP" ? " vv" : v === "VIP" ? " vp" : ""), role: "radio", "aria-checked": String((S.guest || "") === v), text: t, onclick: () => { S.guest = v; buildTypes(true); } })));
+}
 function scanMsg(kind, title, sub, extra) {
   const col = kind === "ok" ? "var(--ok)" : kind === "warn" ? "var(--warn)" : "var(--danger)", bg = kind === "ok" ? "var(--ok-bg)" : "var(--surface-2)";
   const box = $("#scResult"); box.replaceChildren();
@@ -353,7 +358,7 @@ async function checkCode(raw) {
   if (!p) { scanMsg("bad", "Type the number", "Enter the personal number printed on the ticket."); return; }
   const t = S.tickets.find((x) => plain(x.code) === p);
   if (!t) { scanMsg("bad", "Not authorized", "No ticket has the number " + p + "."); return; }
-  const meta = h("small", { class: "code", text: t.code + "  ·  issued " + fmtDate(t.issuedAt) });
+  const meta = h("div", null, h("small", { class: "code", text: t.code + "  ·  issued " + fmtDate(t.issuedAt) }), t.cat ? h("span", null, "  ", catTag(t.cat, true)) : null);
   if (t.entered) { scanMsg("warn", "Already used", t.name, h("div", null, meta, h("div", { class: "hint", text: "Entered at " + fmtTime(t.enteredAt) + " on " + fmtDate(t.enteredAt) + "." }))); return; }
   if (viewOnly()) { scanMsg("warn", "Valid ticket · view only", t.name, h("div", null, meta, h("div", { class: "hint", text: "Your access is paused, so this ticket was not marked as entered." }))); return; }
   try { await updateDoc(doc(db, "tickets", t.code), { entered: true, enteredAt: new Date().toISOString(), enteredBy: me() }); }
@@ -390,7 +395,7 @@ async function drawMine() {
 const mPaint = () => { clearTimeout(mTimer); mTimer = setTimeout(drawMine, 120); };
 function fillMine() {
   const p = S.prof || {}; $("#mTitle").value = p.title || ""; $("#mDate").value = p.date || ""; $("#mPhone").value = p.phone || ""; mBg = p.bg || "";
-  $("#mTitle").placeholder = S.cfg.title || ""; $("#mBg").value = ""; mBgUI(); $("#mErr").textContent = ""; mPaint();
+  $("#mTitle").placeholder = S.cfg.title || ""; $("#mBg").closest(".field").hidden = p.design === "custom"; $("#mBg").value = ""; mBgUI(); $("#mErr").textContent = ""; mPaint();
 }
 ["mTitle", "mDate", "mPhone"].forEach((id) => $("#" + id).addEventListener("input", mPaint));
 $("#mBgClear").addEventListener("click", () => { mBg = ""; $("#mBg").value = ""; mBgUI(); mPaint(); });

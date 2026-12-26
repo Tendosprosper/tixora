@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEc0lEQVR4XsWXf2hVZRjHP+85597du+2uzc2ZPzBHm5Spi6CYEjHRmimLtrAcldDWFqYmRKMfaMvAShoZig0jCDFB/7BJghgR2AKd/ZBltkXhb6dNnVPvbvfHuee88Z7b1j33bhKWu1843Hufc97n+T7f93me9x7BCJBSypHs/xVCCJHqw2W4VYHTgiYR0YZujlVwheRYDoGxDJ6a8LACmYLIRPbJyLgCGSdgJMsRjkR5bXMb7Qc6iITD2Pa/Gwe2lE4/j9DmaJrA5/dTU/kQ761ajt+X5doCVw2seLeVHV9+jYybo9ake0YJJJIsj4e4ZWHb9qjrNI+Xp6vms+X1V0YnMH7eQsx4nLhlpwRKQBMCTUvsmvpUv8PRKPfcWUJf/wBXrl3DMIy0tQllJIZucPnAfhcB1xboQidOnPzcXJSmuqY5iy0rkVnUNIlEo44tGAop0VG+1eAeUkZpomzJu6fuKZuh6WkKuQhEpU0gN4+ju7aRnxcgFA47ivizfGR5PbRu20HzB5vx+3282dTAnPKZNLSsd55RpDQBYTsRPPvv8lZVpOyWFFh6es27CKx57ln2fXuI5k1tmJEwTUtqmVs+i7UfbXUk/v3MObL9PkeRR+Y8QMXsmRQW3EY0ZjoZBi2YnSfwa5KuIBgCPBrYmk55SQm1CyrTz4XUQRSNxZjXtJLOjoN83PoODTXVTFtcw5kfu6C4mMKiQoKDg+i6zh2TJnL87DnunV7K8b4rrCoK8kapgVdAe5+kvkc6wStm3M3eTe/j9XjSCLg0UcGzvF5amurRiwqdbJW0s0tLeevttTy5qIr+votMmzyJl5+p4/bCcQjLImILZuRCS4nAC8QtqJkseHyCTtDWeGnpE05w5T8Vri0YguqC5LY6feEPVtYtoeWFBgYGrrJ+9YuUTy/jvqXLVDs4rXizcCmgso+ZJlt27UbY/7SiZdvUrm7mh+5f2df2IWVTp1D5/HJ+OXESj9eLT0i6Q7DupETlaOjQ3ivZ02cR0Gw27dzt+FX+U+EisPGzncxvXMXh7h6wLDXanOcD2dn8eeky+w92Yug6PSdO0Xn0GAWBgDN8VP6q6hWB+w9LKr6zqTsmMW3QbIvO7h7Hr/KfClcRjn+4mmg4gqFBzLSYOnECxeMKOPTTzzz64Fz2bNzgkFg4t4JPPv+CxnXrycnO4a6SqU6XXAteJyb0Udswy+/j0ld7Rz8NdctGExLLlhiGzqnzF/jm+yNOtW9d8yodR7pY1LiCDZ9up76mmmWPLSYcGhyejqr//Rrk6GruJS4FZVd+lf8bKlBUuZC4FXcmnJpeatwqifMDAfJyc+i9eAlTVbIQTJlQ7NxXbTirrJS+/is3NYpdNfBU1QLQPYl9lRJL1QFweeAqv506jWmaaIaB0DRO9p7n+Nlep73U9+uh0DBhtTb5cg4p3ZPwnwJXDdzoOFbzIPkkHDp6le1/O44zgYz/I8o8gZFel8YKKnbmFVDZZkKFoZjDCowlieRYaa/LCrfqbWmkJP8CyysXhu18dPoAAAAASUVORK5CYII=">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tixora">
@@ -42,21 +42,29 @@
   </section>
 
   <main id="app" class="wrap" style="padding:0" hidden>
-    <nav class="tabs six" id="tabs" aria-label="Sections">
+    <nav class="tabs seven" id="tabs" aria-label="Sections">
       <button type="button" data-t="home" aria-pressed="true">Overview</button>
+      <button type="button" data-t="reqs" aria-pressed="false">Requests</button>
       <button type="button" data-t="list" aria-pressed="false">Tickets</button>
       <button type="button" data-t="entry" aria-pressed="false">Entry</button>
       <button type="button" data-t="staff" aria-pressed="false">Staff</button>
-      <button type="button" data-t="details" aria-pressed="false">Details</button>
+      <button type="button" data-t="details" aria-pressed="false">Events</button>
       <button type="button" data-t="links" aria-pressed="false">Links</button>
     </nav>
 
+    <!-- Requests -->
+    <section id="tReqs" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Account requests</h1><p>People who asked to become staff, or signed in with Google without being staff. Accept them to give them access.</p></div>
+      <section class="card" id="reqCard">
+        <div class="card-h"><h2>Waiting</h2><span class="pill" id="reqCount">0</span></div>
+        <ul class="list" id="reqList"></ul>
+        <div class="empty" id="reqEmpty">No requests yet. They appear here as soon as someone asks.</div>
+      </section>
+    </section>
+
     <!-- Overview -->
     <section id="tHome" class="wrap" style="padding:0">
-      <section class="card" id="reqCard" hidden>
-        <div class="card-h"><h2>Account requests</h2><span class="pill" id="reqCount">0</span></div>
-        <ul class="list" id="reqList"></ul>
-      </section>
+      <div class="notice warm" id="reqBanner" hidden style="display:none;gap:10px;align-items:center;flex-wrap:wrap"><span id="reqBannerTxt" style="flex:1 1 200px"></span><button class="btn small primary" type="button" id="reqGo">Review</button></div>
       <div class="field"><label for="evSel">Event</label><select class="search" id="evSel"></select></div>
       <div class="notice warm" id="evNote" hidden></div>
       <div class="hero">
@@ -76,6 +84,12 @@
         <div class="field"><input type="text" id="shareUrl" readonly aria-label="Public ticket link"></div>
         <div class="btns"><button class="btn small" id="btnCopy" type="button">Copy link</button></div>
         <span class="hint">Only staff you add on the Staff tab can make tickets. They open this link and tap Staff sign in. This admin page needs your Google sign in.</span>
+      </div></section>
+      <section class="card"><div class="pad">
+        <b style="font-family:var(--display)">Health check</b>
+        <span class="hint">Tests the database, your settings, staff, tickets, ticket drawing and the site files, then tells you in plain words what needs attention.</span>
+        <div class="btns"><button class="btn small" id="hcRun" type="button">Run health check</button></div>
+        <div id="hcOut" aria-live="polite"></div>
       </div></section>
       <section class="card" id="catCard" hidden>
         <div class="card-h"><h2>By ticket type</h2></div>
@@ -155,6 +169,7 @@
           <span class="hint">Optional. Empty uses the main background.</span>
           <button class="btn small danger" type="button" id="seBgClear" hidden style="align-self:flex-start">Remove image</button></div>
         <div class="field"><label>Ticket design and colours</label><div id="seDesign"></div><span class="hint">Only you choose the design and colours. This person can change their title, date, phone number and picture.</span></div>
+        <div class="field" id="seCustWrap" hidden><label>Custom (Canva) ticket</label><div id="seCust"></div></div>
         <label class="hint" style="display:flex;gap:10px;align-items:center;font-size:1rem"><input type="checkbox" id="seAll" style="width:22px;height:22px"> Can see all tickets of the event, not only their own</label>
         <div class="field"><label for="seUntil">Access until (last day)</label><input type="date" id="seUntil"><span class="hint">Empty means no end date. After this day they can only view, and see the subscribe message.</span></div>
         <div class="field"><label for="seMax">Ticket limit</label><input type="text" id="seMax" inputmode="numeric" maxlength="6" placeholder="Empty means no limit"><span class="hint">Counts every ticket they make, including ones removed later.</span></div>
@@ -174,13 +189,15 @@
 
     <!-- Details -->
     <section id="tDetails" class="wrap" style="padding:0" hidden>
-      <div class="page-h"><h1>Event details</h1><p>These appear on tickets made after you save. A staff member can have their own details and background under Staff, Edit details.</p></div>
-      <section class="card"><form class="pad" id="fSettings" novalidate>
+      <div class="page-h"><h1>Events</h1><p>Pick an event to change its details, or remove an old one. Each staff member has their own design, colours, picture and wording under Staff, Edit details.</p></div>
+      <section class="card"><ul class="list" id="evList"></ul></section>
+      <section class="card" id="evEdit" hidden><form class="pad" id="fSettings" novalidate>
+        <b style="font-family:var(--display)">Change the current event</b>
         <div class="field"><label for="sTitle">Event title</label><input type="text" id="sTitle" maxlength="80"></div>
         <div class="field"><label for="sDate">Event date</label><input type="date" id="sDate"></div>
         <div class="field"><label for="sContact">Your contact number (printed on every ticket)</label><input type="tel" id="sContact" maxlength="24" inputmode="tel" placeholder="+256 7XX XXX XXX"></div>
+        <div class="field"><label for="sEmail">Contact email (printed small at the bottom of every ticket)</label><input type="email" id="sEmail" maxlength="60" autocomplete="off" placeholder="you@gmail.com"><span class="hint">Type it once here. Empty means no email line on tickets.</span></div>
         <div class="field"><label for="sLoc">Location (used in the WhatsApp message, not printed on the ticket)</label><input type="text" id="sLoc" maxlength="80"></div>
-        <div class="field"><label for="sQuote">Quote (no longer printed on tickets)</label><textarea id="sQuote" maxlength="140"></textarea></div>
         <div class="field"><label for="sPrice">Note under the price on the sign-up page</label><input type="text" id="sPrice" maxlength="120" placeholder="e.g. per month, paid by Airtel Money"><span class="hint">The amount and number come from the pay message below on the Staff tab.</span></div>
         <div class="field"><label for="sCats">Ticket types</label><input type="text" id="sCats" maxlength="120" placeholder="Regular, VIP, Student"><span class="hint">Separate with commas. Staff pick one when they make a ticket, and it is printed on the ticket. Empty means no types.</span></div>
         <div class="field"><label for="sCap">Capacity</label><input type="text" id="sCap" inputmode="numeric" maxlength="6" placeholder="Empty means no limit"><span class="hint">Staff are stopped when this many tickets exist for the event.</span></div>
@@ -189,17 +206,16 @@
           <input type="file" id="sBg" accept="image/jpeg,image/png,image/webp">
           <span class="hint">Optional. Without one, each ticket gets its own generated pattern.</span>
           <button class="btn small danger" type="button" id="bgClear" hidden style="align-self:flex-start">Remove image</button></div>
-        <div class="field"><label>Your ticket design and colours</label><div id="sDesign"></div><span class="hint">Used for your own tickets, and for any staff member you have not given a design of their own.</span></div>
         <div class="err" id="sErr" role="alert"></div>
-        <button class="btn primary" type="submit">Save details</button>
+        <div class="btns"><button class="btn primary" type="submit">Save details</button><button class="btn" type="button" id="evEditCancel">Close</button></div>
       </form></section>
-      <section class="card"><form class="pad" id="fNewEv" novalidate>
+      <details class="card" id="nvWrap"><summary style="cursor:pointer;padding:16px;font-weight:700;font-family:var(--display)">Start a new event</summary><form class="pad" id="fNewEv" novalidate>
         <b style="font-family:var(--display)">Start a new event</b>
         <p class="hint" style="margin:0">Saves the current event and its tickets, then starts a fresh one with an empty guest list. Staff ticket counts go back to 0. Old tickets stay in the Event menu on the Overview.</p>
         <div class="field"><label for="nvName">Name of the new event</label><input type="text" id="nvName" maxlength="80"></div>
         <div class="err" id="nvErr" role="alert"></div>
         <div class="btns" id="nvBtns"><button class="btn" type="submit">Start new event</button></div>
-      </form></section>
+      </form></details>
       <section class="card"><div class="pad">
         <b style="font-family:var(--display)">Backup</b>
         <p class="hint" style="margin:0">Saves every ticket (including removed numbers), staff, events and settings to one file. Keep it somewhere safe.</p>
@@ -233,11 +249,11 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { designPicker, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, DEFAULTS, cleanSettings, cleanProfile, effCfg, isOn, expired, csvCell, downloadText, waShareUrl, PAGE, writeBatch, shareTicketImage, setupInstall, readImage, $, h, fmtDate, fmtTime, initials, plain, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
+import { designPicker, layoutEditor, catTag, BUILD, DESIGNS, parseLayout, getDoc, getDocs, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, DEFAULTS, cleanSettings, cleanProfile, effCfg, isOn, expired, csvCell, downloadText, waShareUrl, PAGE, writeBatch, shareTicketImage, setupInstall, readImage, $, h, fmtDate, fmtTime, initials, plain, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 $("#logo").innerHTML = LOGO_SVG; setupInstall();
-const S = { tickets: [], retired: new Set(), cfg: { ...DEFAULTS }, tab: "home", filter: "all", q: { list: "", entry: "" }, confirm: "", pending: new Set(), unsub: [], by: "all", staff: [], confirmStaff: "", editStaff: "", all: [], raw: [], reqs: [], links: [], pendingSeBg: "", events: [], evSel: "", lim: { list: PAGE, entry: PAGE }, confirmNew: false };
+const S = { tickets: [], retired: new Set(), cfg: { ...DEFAULTS }, tab: "home", filter: "all", q: { list: "", entry: "" }, confirm: "", pending: new Set(), unsub: [], by: "all", staff: [], confirmStaff: "", confirmEv: "", editStaff: "", all: [], raw: [], reqs: [], links: [], pendingSeBg: "", events: [], evSel: "", lim: { list: PAGE, entry: PAGE }, confirmNew: false };
 const msg = (t, warm) => { const m = $("#msg"); m.hidden = !t; m.className = "notice" + (warm ? " warm" : ""); m.textContent = t || ""; };
 const issued = (v) => (v && v.toDate ? v.toDate() : v ? new Date(v) : new Date());
 
@@ -246,7 +262,7 @@ else {
   const auth = getAuth(app);
   $("#btnIn").addEventListener("click", async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { msg("Sign in did not finish. If it keeps failing, add this site's address under Authentication > Settings > Authorized domains in Firebase."); } });
   $("#btnOut").addEventListener("click", () => signOut(auth));
-  onAuthStateChanged(auth, (u) => {
+  onAuthStateChanged(auth, (u) => { S.authUser = u;
     S.unsub.forEach((f) => f()); S.unsub = [];
     $("#signin").hidden = !!u; $("#app").hidden = true; $("#btnOut").hidden = !u;
     $("#who").textContent = u ? u.email : "Not signed in"; msg("");
@@ -273,7 +289,7 @@ function start() {
     if (!firstReq && snap.docChanges().some((c) => c.type === "added")) toast("New account request");
     firstReq = false; renderReqs();
   }, () => {}));
-  S.unsub.push(onSnapshot(collection(db, "links"), (snap) => { S.links = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.addedAt || "").localeCompare(String(b.addedAt || ""))); renderLinks(); }, () => {}));
+  S.unsub.push(onSnapshot(collection(db, "links"), (snap) => { S.links = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((l) => l.id !== "_health").sort((a, b) => String(a.addedAt || "").localeCompare(String(b.addedAt || ""))); renderLinks(); }, () => {}));
   S.unsub.push(onSnapshot(collection(db, "events"), (snap) => { S.events = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.archivedAt || "").localeCompare(String(a.archivedAt || ""))); renderSoon(); }, () => {}));
   S.unsub.push(onSnapshot(collection(db, "staff"), (snap) => { S.staff = snap.docs.map((d) => ({ ...cleanProfile(d.data()), email: d.id })).sort((a, b) => a.email.localeCompare(b.email)); renderSoon(); }, () => {}));
 }
@@ -304,9 +320,9 @@ function render() {
   b.setAttribute("aria-label", on ? "Issuing is on for all staff. Tap to stop" : "Issuing is off for all staff. Tap to start");
   $("#swHint").textContent = on ? "Signed-in staff can make tickets. Tap to stop all of them." : "All staff are paused and see the subscribe message. Tap to start.";
   $("#shareUrl").value = new URL("./", location.href).href;
-  ["home", "list", "entry", "staff", "details", "links"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
+  ["home", "reqs", "list", "entry", "staff", "details", "links"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
   document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === S.tab)));
-  renderCreators(); renderRecent(); renderList(); renderEntry(); renderStaff();
+  renderCreators(); renderRecent(); renderList(); renderEntry(); renderStaff(); if (S.tab === "details") renderEventList();
 }
 function renderEvents() {
   const sel = $("#evSel"), ids = [S.cfg.evId, ...S.events.filter((e) => e.id !== S.cfg.evId).map((e) => e.id)], sig = ids.join("|") + "|" + ids.map(evTitle).join("|");
@@ -338,7 +354,7 @@ function renderList() {
           h("button", { class: "btn small", type: "button", text: "Keep", onclick: () => { S.confirm = ""; renderList(); } }))
       : h("div", { class: "btns" }, h("button", { class: "btn small", type: "button", text: "View / download", onclick: () => showTicket(t) }),
           h("button", { class: "btn small", type: "button", text: "Remove", "aria-label": "Remove ticket for " + t.name, onclick: () => { S.confirm = t.code; renderList(); } }));
-    body.append(h("li", { class: "row" }, h("div", { class: "av", text: initials(t.name) }), h("div", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }), "  ·  " + fmtDate(t.issuedAt) + "  ·  " + (t.by ? "by " + whoName(t.by) : "added by admin") + (t.cat ? "  ·  " + t.cat : ""))), acts));
+    body.append(h("li", { class: "row" }, h("div", { class: "av", text: initials(t.name) }), h("div", { class: "who" }, h("strong", { text: t.name }), h("small", null, h("span", { class: "code", text: t.code }), "  ·  " + fmtDate(t.issuedAt) + "  ·  " + (t.by ? "by " + whoName(t.by) : "added by admin") + (t.cat ? "  ·  " : ""), t.cat ? catTag(t.cat) : null)), acts));
   });
   const mb = more("list", total, renderList); if (mb) body.append(h("li", null, mb));
 }
@@ -377,7 +393,7 @@ $("#btnToggle").addEventListener("click", async () => {
 });
 $("#btnCopy").addEventListener("click", async () => { const el = $("#shareUrl"); try { await navigator.clipboard.writeText(el.value); toast("Link copied"); } catch (e) { el.select(); toast("Press copy on your keyboard"); } });
 $("#seeAll").addEventListener("click", () => { S.tab = "list"; render(); });
-$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.tab = b.dataset.t; if (S.tab === "details") fillDetails(); if (S.tab === "staff") fillSupport(); if (S.tab === "links") renderLinks(); render(); window.scrollTo(0, 0); });
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.tab = b.dataset.t; if (S.tab === "details") { $("#evEdit").hidden = true; S.confirmEv = ""; } if (S.tab === "staff") fillSupport(); if (S.tab === "links") renderLinks(); render(); window.scrollTo(0, 0); });
 $("#qList").addEventListener("input", (e) => { S.q.list = e.target.value; S.lim.list = PAGE; renderList(); });
 $("#qEntry").addEventListener("input", (e) => { S.q.entry = e.target.value; S.lim.entry = PAGE; renderEntry(); });
 $("#evSel").addEventListener("change", (e) => toEvent(e.target.value));
@@ -395,7 +411,7 @@ async function checkCode(raw) {
   if (!p) { scanMsg("bad", "Type the number", "Enter the personal number printed on the ticket."); return; }
   const t = S.tickets.find((x) => plain(x.code) === p);
   if (!t) { scanMsg("bad", "Not authorized", "No ticket has the number " + p + "."); return; }
-  const meta = h("small", { class: "code", text: t.code + "  ·  issued " + fmtDate(t.issuedAt) });
+  const meta = h("div", null, h("small", { class: "code", text: t.code + "  ·  issued " + fmtDate(t.issuedAt) }), t.cat ? h("span", null, "  ", catTag(t.cat, true)) : null);
   if (t.entered) { scanMsg("warn", "Already used", t.name, h("div", null, meta, h("div", { class: "hint", text: "Entered at " + fmtTime(t.enteredAt) + " on " + fmtDate(t.enteredAt) + "." }))); return; }
   try { await updateDoc(doc(db, "tickets", t.code), { entered: true, enteredAt: new Date().toISOString(), enteredBy: "admin" }); }
   catch (e) { scanMsg("warn", "Valid ticket, but not saved", t.name, h("div", { class: "hint", text: "Check your connection and try again." })); return; }
@@ -467,13 +483,15 @@ async function setActive(email, on) {
   try { await setDoc(doc(db, "staff", email), { active: on }, { merge: true }); toast(on ? "Switched on" : "Switched off. They can only view and see the subscribe message."); }
   catch (e) { toast("Could not change. Check your connection."); }
 }
+const seCfg = () => ({ title: $("#seTitle").value.trim() || S.cfg.title, contact: $("#sePhone").value.trim() || S.cfg.contact, date: $("#seDate").value || S.cfg.date, bg: S.pendingSeBg || S.cfg.bg, email: S.cfg.email, cbg: S.seCu.cbg, lay: JSON.stringify(S.seCu.lay) });
+function custUI() { const on = !!S.seDz && S.seDz.design === "custom"; $("#seCustWrap").hidden = !on; if (on && !S.seEd) S.seEd = layoutEditor($("#seCust"), S.seCu, { cfg: seCfg, onChange: () => S.sePick && S.sePick.refresh() }); }
 function openStaffEdit(email) {
   const p = profOf(email); if (!p) return; S.editStaff = email;
   const set = (id, v) => { $("#" + id).value = v || ""; };
   $("#seWho").textContent = p.email;
   set("seName", p.name); set("sePhone", p.phone); set("seTitle", p.title); set("seDate", p.date); set("seLoc", p.location); set("seQuote", p.quote);
-  set("seUntil", p.until); $("#seAll").checked = p.seeAll; S.pendingSeBg = p.bg; $("#seBg").value = ""; seBgUI(); S.seDz = { design: p.design || S.cfg.design, c1: p.c1 || S.cfg.c1, c2: p.c2 || S.cfg.c2 };
-  S.sePick = designPicker($("#seDesign"), S.seDz, { cfg: () => ({ title: $("#seTitle").value.trim() || S.cfg.title, contact: $("#sePhone").value.trim() || S.cfg.contact, date: $("#seDate").value || S.cfg.date, bg: S.pendingSeBg || S.cfg.bg }) }); set("seMax", p.max || ""); set("seSup", p.supportNumber); set("seFee", p.fee); $("#seErr").textContent = "";
+  set("seUntil", p.until); $("#seAll").checked = p.seeAll; S.pendingSeBg = p.bg; $("#seBg").value = ""; seBgUI(); S.seDz = { design: p.design || S.cfg.design, c1: p.c1 || S.cfg.c1, c2: p.c2 || S.cfg.c2 }; S.seCu = { cbg: p.cbg || "", lay: parseLayout(p.lay) }; S.seEd = null; $("#seCust").replaceChildren();
+  S.sePick = designPicker($("#seDesign"), S.seDz, { cfg: seCfg, onChange: custUI }); custUI(); set("seMax", p.max || ""); set("seSup", p.supportNumber); set("seFee", p.fee); $("#seErr").textContent = "";
   $("#staffEdit").hidden = false; $("#staffEdit").scrollIntoView({ behavior: "smooth" });
 }
 $("#seCancel").addEventListener("click", () => { S.editStaff = ""; $("#staffEdit").hidden = true; });
@@ -484,10 +502,50 @@ $("#fStaffEdit").addEventListener("submit", async (e) => {
   if (!okTel(phone) || !okTel(sup)) { $("#seErr").textContent = "Enter phone numbers like +256 7XX XXX XXX, or leave them empty."; return; }
   if (mx && !/^[0-9]{1,6}$/.test(mx)) { $("#seErr").textContent = "The limit must be a whole number, or empty for no limit."; return; }
   try {
-    await setDoc(doc(db, "staff", S.editStaff), { name: v("seName"), phone, title: v("seTitle"), date: v("seDate"), location: v("seLoc"), quote: v("seQuote"), max: mx ? Number(mx) : 0, supportNumber: sup, fee: v("seFee"), until, seeAll: $("#seAll").checked, bg: S.pendingSeBg || "", design: S.seDz.design, c1: S.seDz.c1, c2: S.seDz.c2, untilTs: until ? new Date(until + "T23:59:59+03:00") : null }, { merge: true });
+    await setDoc(doc(db, "staff", S.editStaff), { name: v("seName"), phone, title: v("seTitle"), date: v("seDate"), location: v("seLoc"), quote: v("seQuote"), max: mx ? Number(mx) : 0, supportNumber: sup, fee: v("seFee"), until, seeAll: $("#seAll").checked, bg: S.pendingSeBg || "", design: S.seDz.design, c1: S.seDz.c1, c2: S.seDz.c2, cbg: S.seCu.cbg, lay: JSON.stringify(S.seCu.lay), untilTs: until ? new Date(until + "T23:59:59+03:00") : null }, { merge: true });
     toast("Details saved"); S.editStaff = ""; $("#staffEdit").hidden = true;
   } catch (err) { $("#seErr").textContent = "Could not save. Check your connection."; }
 });
+
+/* ---------- health check ---------- */
+const HC_FILES = ["index.html", "admin.html", "staff.html", "common.js", "style.css", "landing.css", "sw.js", "manifest-admin.webmanifest", "manifest-staff.webmanifest", "firebase-config.js", "tixora-mark.png", "icon-192.png", "icon-512.png"];
+async function healthCheck() {
+  const out = $("#hcOut"), btn = $("#hcRun"); btn.disabled = true; btn.textContent = "Checking..."; out.replaceChildren();
+  const rows = []; let summary = null;
+  const render = () => out.replaceChildren(...(summary ? [h("div", { class: "hc-sum " + summary[0], text: summary[1] })] : []), h("ul", { class: "hc" }, rows.map((r) => h("li", { class: "hc-" + r.st }, h("span", { class: "hc-b", text: r.st === "ok" ? "OK" : r.st === "warn" ? "CHECK" : "FIX" }), h("div", null, h("strong", { text: r.name }), h("div", { class: "hint", text: r.msg }))))));
+  const why = (e) => (e && e.code === "permission-denied" ? "the database refused it. Publish the newest firestore.rules in Firebase." : (e && e.message) || String(e));
+  const run = async (name, fn) => { try { const r = await fn(); rows.push({ st: r[0], name, msg: r[1] }); } catch (e) { rows.push({ st: "bad", name, msg: "This check failed: " + why(e) }); } render(); };
+  await run("Signed in as the admin", async () => { const u = S.authUser; return u && u.email ? ["ok", "You are signed in as " + u.email + "."] : ["bad", "You are not signed in. Sign in again."]; });
+  await run("Database connection", async () => { const t0 = performance.now(), snap = await getDoc(doc(db, "settings", "event")), ms = Math.round(performance.now() - t0);
+    if (!snap.exists()) return ["warn", "Connected, but no event settings are saved yet. Open Events and save the details."]; return ms > 3500 ? ["warn", "Connected, but slow (" + ms + " ms). Check your internet."] : ["ok", "Connected. The settings answered in " + ms + " ms."]; });
+  await run("Event settings", async () => { const c = S.cfg, bad = [];
+    if (!c.contact) bad.push("no host phone number"); if (!c.email) bad.push("no contact email (tickets will not show an email line)"); if (!c.supportNumber) bad.push("no WhatsApp number for the subscribe message");
+    return bad.length ? ["warn", "Missing: " + bad.join(", ") + ". Add them in Events."] : ["ok", "Title, host number, contact email and subscribe details are all set. Issuing is " + (c.staffOpen ? "ON" : "OFF") + " for staff."]; });
+  await run("Staff", async () => { const st = S.staff; if (!st.length) return ["warn", "No staff added yet."];
+    const on = st.filter(isOn).length, ended = st.filter(expired).length, off = st.filter((p) => !p.active).length, notes = [];
+    st.filter((p) => p.design === "custom" && !p.cbg).forEach((p) => notes.push((p.name || p.email) + " uses Custom but has no picture"));
+    st.filter((p) => p.max && p.made >= p.max).forEach((p) => notes.push((p.name || p.email) + " has reached the ticket limit"));
+    st.filter((p) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)).forEach((p) => notes.push("\"" + p.email + "\" is not a valid email"));
+    const base = st.length + " staff: " + on + " on, " + off + " switched off, " + ended + " ended. "; return notes.length ? ["warn", base + notes.join(". ") + "."] : ["ok", base + "No problems found."]; });
+  await run("Tickets", async () => { const all = S.all || [], bad = [];
+    const noTime = all.filter((t) => t.entered && !t.enteredAt).length; if (noTime) bad.push(noTime + " entered without a time");
+    S.staff.forEach((p) => { const n = all.filter((t) => t.by === p.email).length; if (n > p.made) bad.push((p.name || p.email) + " has " + n + " tickets but the counter says " + p.made); });
+    const nt = all.length + (all.length === 1 ? " ticket" : " tickets"); return bad.length ? ["warn", nt + ". " + bad.join(". ") + "."] : ["ok", nt + ", " + all.filter((t) => t.entered).length + " entered. Counters match."]; });
+  await run("Ticket drawing", async () => { const fails = []; for (const d of DESIGNS) { try { const c = await renderTicket({ name: "Health Check", code: "K7M2Q", cat: "VVIP", issuedAt: new Date(), sample: true }, { ...S.cfg, design: d.id }, .1); if (!c || !c.width) fails.push(d.name); } catch (e) { fails.push(d.name); } }
+    return fails.length ? ["bad", "These designs failed to draw: " + fails.join(", ") + ". Re-upload common.js."] : ["ok", "All " + DESIGNS.length + " designs drew correctly, with the VVIP tag."]; });
+  await run("Saving to the database", async () => { const r = doc(db, "links", "_health"); await setDoc(r, { name: "Health check", url: "https://example.com", addedAt: new Date().toISOString() }); const back = await getDoc(r); await deleteDoc(r);
+    return back.exists() ? ["ok", "Saving, reading and deleting all worked, so your admin rules are working."] : ["bad", "A test save did not come back. Publish the newest firestore.rules."]; });
+  await run("Account requests", async () => { const q = await getDocs(collection(db, "requests")); return ["ok", q.size ? q.size + " waiting. Open the Requests tab." : "Readable. Nobody is waiting."]; });
+  await run("Site files", async () => { const miss = []; await Promise.all(HC_FILES.map(async (f) => { try { const r = await fetch(new URL(f, location.href), { method: "HEAD", cache: "no-store" }); if (!r.ok) miss.push(f); } catch (e) { miss.push(f); } }));
+    if (!configured) miss.push("firebase-config.js settings"); return miss.length ? ["bad", "Not found on the site: " + miss.join(", ") + ". Upload them to GitHub, including the brand and icons folders."] : ["ok", "All " + HC_FILES.length + " site files are there."]; });
+  await run("Newest files in use", async () => { const t = await (await fetch(new URL("common.js", location.href), { cache: "no-store" })).text(), m = /BUILD = "([^"]+)"/.exec(t);
+    if (!m) return ["warn", "Could not read the version of common.js on the site."]; return m[1] === BUILD ? ["ok", "This page is using the newest files (" + BUILD + ")."] : ["warn", "Your browser is showing an older copy (" + BUILD + ", the site has " + m[1] + "). Press Ctrl + Shift + R, or close and reopen the app."]; });
+  const bad = rows.filter((r) => r.st === "bad").length, warn = rows.filter((r) => r.st === "warn").length;
+  summary = bad ? ["bad", bad + " thing" + (bad > 1 ? "s" : "") + " to fix" + (warn ? " and " + warn + " to check" : "") + "."] : warn ? ["warn", warn + " thing" + (warn > 1 ? "s" : "") + " to check. Nothing is broken."] : ["ok", "Everything is working."];
+  render(); btn.disabled = false; btn.textContent = "Run health check again";
+}
+$("#hcRun").addEventListener("click", healthCheck);
+
 async function removeStaff(email) {
   S.confirmStaff = "";
   try { await deleteDoc(doc(db, "staff", email)); toast("Staff removed"); } catch (e) { toast("Could not remove. Check your connection."); }
@@ -519,8 +577,7 @@ $("#fSupport").addEventListener("submit", async (e) => {
 /* ---------- details ---------- */
 let pendingBg = "", dz = { design: DEFAULTS.design, c1: DEFAULTS.c1, c2: DEFAULTS.c2 }, mainPick = null;
 const bgUI = () => { $("#bgPrev").hidden = !pendingBg; if (pendingBg) $("#bgPrev").src = pendingBg; $("#bgClear").hidden = !pendingBg; };
-function fillDetails() { const c = S.cfg; $("#sTitle").value = c.title; $("#sDate").value = c.date; $("#sLoc").value = c.location; $("#sContact").value = c.contact; $("#sQuote").value = c.quote; $("#sPrice").value = c.pricingNote; $("#sCats").value = c.cats.join(", "); $("#sCap").value = c.capacity || ""; $("#sErr").textContent = ""; $("#sBg").value = ""; pendingBg = c.bg; bgUI(); dz = { design: c.design, c1: c.c1, c2: c.c2 };
-  mainPick = designPicker($("#sDesign"), dz, { cfg: () => ({ title: $("#sTitle").value.trim() || DEFAULTS.title, contact: $("#sContact").value.trim(), date: $("#sDate").value, bg: pendingBg }) }); }
+function fillDetails() { const c = S.cfg; $("#sTitle").value = c.title; $("#sDate").value = c.date; $("#sLoc").value = c.location; $("#sContact").value = c.contact; $("#sEmail").value = c.email || ""; $("#sPrice").value = c.pricingNote; $("#sCats").value = c.cats.join(", "); $("#sCap").value = c.capacity || ""; $("#sErr").textContent = ""; $("#sBg").value = ""; pendingBg = c.bg; bgUI(); }
 $("#bgClear").addEventListener("click", () => { pendingBg = ""; $("#sBg").value = ""; bgUI(); mainPick && mainPick.refresh(); });
 ["sTitle", "sContact", "sDate"].forEach((id) => $("#" + id).addEventListener("input", () => mainPick && mainPick.refresh()));
 $("#sBg").addEventListener("change", (e) => {
@@ -536,7 +593,8 @@ $("#sBg").addEventListener("change", (e) => {
 });
 $("#fSettings").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await setDoc(doc(db, "settings", "event"), { title: $("#sTitle").value.trim() || DEFAULTS.title, date: $("#sDate").value, location: $("#sLoc").value.trim(), contact: $("#sContact").value.trim(), quote: $("#sQuote").value.trim(), bg: pendingBg || "", design: dz.design, c1: dz.c1, c2: dz.c2, pricingNote: $("#sPrice").value.trim(), cats: $("#sCats").value.split(",").map((c) => c.trim().slice(0, 20)).filter(Boolean).slice(0, 8), capacity: Math.max(0, parseInt($("#sCap").value, 10) || 0) }, { merge: true }); toast("Event details saved"); }
+  const em = $("#sEmail").value.trim(); if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { $("#sErr").textContent = "Enter a valid email address, or leave it empty."; return; }
+  try { await setDoc(doc(db, "settings", "event"), { title: $("#sTitle").value.trim() || DEFAULTS.title, date: $("#sDate").value, location: $("#sLoc").value.trim(), contact: $("#sContact").value.trim(), email: em, bg: pendingBg || "", pricingNote: $("#sPrice").value.trim(), cats: $("#sCats").value.split(",").map((c) => c.trim().slice(0, 20)).filter(Boolean).slice(0, 8), capacity: Math.max(0, parseInt($("#sCap").value, 10) || 0) }, { merge: true }); toast("Event details saved"); $("#evEdit").hidden = true; }
   catch (err) { $("#sErr").textContent = "Could not save. Check your connection."; }
 });
 
@@ -583,7 +641,7 @@ async function startNewEvent() {
     b.set(doc(db, "settings", "event"), { evId: id, title: n, date: "", location: "", quote: "" }, { merge: true });
     S.staff.forEach((p) => b.set(doc(db, "staff", p.email), { made: 0 }, { merge: true }));
     await b.commit();
-    S.evSel = ""; S.confirmNew = false; $("#nvName").value = ""; $("#nvErr").textContent = ""; nvButtons(); toast("New event started. Add its date and location above."); fillDetails(); S.tab = "details"; render();
+    S.evSel = ""; S.confirmNew = false; $("#nvName").value = ""; $("#nvErr").textContent = ""; nvButtons(); $("#nvWrap").open = false; toast("New event started. Tap Edit to add its date and location."); S.tab = "details"; fillDetails(); $("#evEdit").hidden = false; render();
   } catch (e) { $("#nvErr").textContent = "Could not start the new event. Check your connection."; S.confirmNew = false; nvButtons(); }
 }
 
@@ -622,8 +680,9 @@ $("#fLink").addEventListener("submit", async (e) => {
 
 /* ---------- account requests ---------- */
 function renderReqs() {
-  const ul = $("#reqList"); ul.replaceChildren(); $("#reqCard").hidden = !S.reqs.length; $("#reqCount").textContent = S.reqs.length;
-  const tb = document.querySelector('#tabs [data-t="home"]'); if (tb) tb.textContent = "Overview" + (S.reqs.length ? " (" + S.reqs.length + ")" : "");
+  const ul = $("#reqList"); ul.replaceChildren(); $("#reqEmpty").hidden = S.reqs.length > 0; $("#reqCount").textContent = S.reqs.length;
+  const tb = document.querySelector('#tabs [data-t="reqs"]'); if (tb) tb.textContent = "Requests" + (S.reqs.length ? " (" + S.reqs.length + ")" : "");
+  const bn = $("#reqBanner"); bn.hidden = !S.reqs.length; bn.style.display = S.reqs.length ? "flex" : "none"; $("#reqBannerTxt").textContent = S.reqs.length === 1 ? "1 person is waiting to become staff." : S.reqs.length + " people are waiting to become staff.";
   S.reqs.forEach((r) => {
     const wa = r.phone.replace(/\D/g, "") ? "https://wa.me/" + r.phone.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hello " + r.name + ", this is Tixora about your account request.") : "";
     ul.append(h("li", { class: "row", style: "flex-wrap:wrap;align-items:flex-start" },
@@ -646,6 +705,34 @@ async function addFromRequest(r) {
 }
 async function dismissReq(r) { try { await deleteDoc(doc(db, "requests", r.id)); toast("Request dismissed"); } catch (e) { toast("Could not dismiss. Check your connection."); } }
 
+/* ---------- events: pick one to edit, or remove an old one ---------- */
+function renderEventList() {
+  const ul = $("#evList"); ul.replaceChildren();
+  const ids = [S.cfg.evId, ...S.events.filter((e) => e.id !== S.cfg.evId).map((e) => e.id)];
+  ids.forEach((id) => {
+    const cur = id === S.cfg.evId, ev = cur ? S.cfg : (S.events.find((e) => e.id === id) || {}), n = S.all.filter((t) => t.ev === id).length;
+    const meta = [ev.date ? fmtDate(new Date(ev.date + "T12:00:00")) : "No date yet", n + (n === 1 ? " ticket" : " tickets")].join("  ·  ");
+    const btns = h("div", { class: "btns" },
+      cur ? h("button", { class: "btn small primary", type: "button", text: "Edit", "aria-label": "Edit " + evTitle(id), onclick: () => { fillDetails(); $("#evEdit").hidden = false; $("#evEdit").scrollIntoView({ behavior: "smooth" }); } }) : null,
+      h("button", { class: "btn small", type: "button", text: "View tickets", "aria-label": "View tickets of " + evTitle(id), onclick: () => { toEvent(id); S.tab = "list"; render(); window.scrollTo(0, 0); } }),
+      !cur && S.confirmEv !== id ? h("button", { class: "btn small danger", type: "button", text: "Remove", "aria-label": "Remove " + evTitle(id), onclick: () => { S.confirmEv = id; renderEventList(); } }) : null,
+      !cur && S.confirmEv === id ? h("button", { class: "btn small danger", type: "button", text: "Yes, remove it", onclick: () => removeEvent(id) }) : null,
+      !cur && S.confirmEv === id ? h("button", { class: "btn small", type: "button", text: "Cancel", onclick: () => { S.confirmEv = ""; renderEventList(); } }) : null);
+    ul.append(h("li", { class: "row", style: "flex-wrap:wrap;align-items:flex-start" },
+      h("div", { class: "who", style: "flex:1 1 100%" }, h("strong", { text: evTitle(id) + (cur ? "  (current)" : ""), style: "white-space:normal" }), h("small", { text: meta, style: "white-space:normal" }),
+        !cur && S.confirmEv === id ? h("small", { text: "This removes the event and its " + n + " tickets. Their numbers can never be used again.", style: "white-space:normal;color:var(--danger)" }) : null), btns));
+  });
+}
+async function removeEvent(id) {
+  S.confirmEv = ""; const codes = S.all.filter((t) => t.ev === id).map((t) => t.code);
+  try {
+    for (let i = 0; i < codes.length; i += 400) { const b = writeBatch(db); codes.slice(i, i + 400).forEach((c) => b.set(doc(db, "tickets", c), { removed: true, removedAt: new Date().toISOString() })); await b.commit(); }
+    await deleteDoc(doc(db, "events", id)); if (S.evSel === id) S.evSel = "";
+    toast("Event removed"); applyView(); render();
+  } catch (e) { toast("Could not remove the event. Check your connection."); renderEventList(); }
+}
+$("#evEditCancel").addEventListener("click", () => { $("#evEdit").hidden = true; });
+$("#reqGo").addEventListener("click", () => { S.tab = "reqs"; render(); window.scrollTo(0, 0); });
 try { $("#tendoMark").innerHTML = TENDO_SVG("currentColor"); } catch (e) {}
 </script>
 </body>

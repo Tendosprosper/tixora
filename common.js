@@ -3,7 +3,7 @@ import { getFirestore, initializeFirestore, persistentLocalCache, persistentMult
 import { firebaseConfig } from "./firebase-config.js";
 
 export {
-  doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch, query, where
+  doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch, query, where, getDoc, getDocs
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 export const configured = !!firebaseConfig.apiKey && !/^PASTE/.test(firebaseConfig.apiKey) && !/^PASTE/.test(firebaseConfig.projectId);
@@ -16,7 +16,7 @@ function openDb() {
 }
 export const db = openDb();
 
-export const DEFAULTS = { open: false, title: "Annual Conference", date: "", location: "", quote: "", contact: "", bg: "", design: "spot", c1: "#0E3B43", c2: "#FF7A45", staffOpen: false, supportNumber: "+256702640109", staffFee: "UGX 40,000", evId: "main", cats: [], capacity: 0, pricingNote: "" };
+export const DEFAULTS = { open: false, email: "", title: "Annual Conference", date: "", location: "", quote: "", contact: "", bg: "", design: "spot", c1: "#0E3B43", c2: "#FF7A45", staffOpen: false, supportNumber: "+256702640109", staffFee: "UGX 40,000", evId: "main", cats: [], capacity: 0, pricingNote: "" };
 
 /* ---------- small helpers ---------- */
 export const $ = (s, r) => (r || document).querySelector(s);
@@ -39,13 +39,13 @@ export const initials = (n) => { const p = String(n).trim().split(/\s+/); return
 let toastT;
 export function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 4200); }
 
-const dsg = (v, d) => (["spot", "classic", "banner", "paper", "bold", "neon", "glass", "confetti", "disco", "polaroid"].includes(v) ? v : d);
+const dsg = (v, d) => (DESIGNS.some((q) => q.id === v) ? v : d);
 const hx = (v, d) => (/^#[0-9a-fA-F]{6}$/.test(String(v || "")) ? String(v) : d);
 export function cleanSettings(d) {
   d = d || {};
   return {
     open: d.open === true, title: String(d.title || DEFAULTS.title), date: String(d.date || ""), location: String(d.location || ""),
-    quote: String(d.quote || ""), contact: String(d.contact || ""), bg: String(d.bg || ""), design: dsg(d.design, DEFAULTS.design), c1: hx(d.c1, DEFAULTS.c1), c2: hx(d.c2, DEFAULTS.c2),
+    quote: String(d.quote || ""), contact: String(d.contact || ""), email: String(d.email || "").trim().slice(0, 60), bg: String(d.bg || ""), design: dsg(d.design, DEFAULTS.design), c1: hx(d.c1, DEFAULTS.c1), c2: hx(d.c2, DEFAULTS.c2),
     staffOpen: d.staffOpen === true, supportNumber: String(d.supportNumber || DEFAULTS.supportNumber), staffFee: String(d.staffFee || DEFAULTS.staffFee),
     evId: String(d.evId || "main"), cats: Array.isArray(d.cats) ? d.cats.map((c) => String(c).trim().slice(0, 20)).filter(Boolean).slice(0, 8) : [], capacity: Math.max(0, Math.floor(Number(d.capacity) || 0)), pricingNote: String(d.pricingNote || "").slice(0, 120)
   };
@@ -66,18 +66,21 @@ export function cleanProfile(d) {
   d = d || {};
   const num = (v) => { v = Number(v); return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; };
   return { email: str(d.email, 120), active: d.active !== false, name: str(d.name, 60), phone: str(d.phone, 24), title: str(d.title, 80), date: str(d.date, 10), location: str(d.location, 120), quote: str(d.quote, 200), max: num(d.max), made: num(d.made), supportNumber: str(d.supportNumber, 24), fee: str(d.fee, 30),
-    until: str(d.until, 10), design: dsg(d.design, ""), c1: hx(d.c1, ""), c2: hx(d.c2, ""), bg: String(d.bg || "").slice(0, 400000), seeAll: d.seeAll === true, untilMs: d.untilTs && d.untilTs.toDate ? d.untilTs.toDate().getTime() : 0 };
+    until: str(d.until, 10), design: dsg(d.design, ""), c1: hx(d.c1, ""), c2: hx(d.c2, ""), bg: String(d.bg || "").slice(0, 400000), cbg: String(d.cbg || "").length <= 400000 ? String(d.cbg || "") : "", lay: str(d.lay, 1500), seeAll: d.seeAll === true, untilMs: d.untilTs && d.untilTs.toDate ? d.untilTs.toDate().getTime() : 0 };
 }
 /** true when the admin switch is on and the access-until date has not passed */
 export const isOn = (p) => !!p && p.active && !(p.untilMs && Date.now() >= p.untilMs);
 export const expired = (p) => !!p && p.active && !!p.untilMs && Date.now() >= p.untilMs;
-export const effCfg = (cfg, p) => p ? { ...cfg, title: p.title || cfg.title, date: p.date || cfg.date, location: p.location || cfg.location, quote: p.quote || cfg.quote, contact: p.phone || cfg.contact, bg: p.bg || cfg.bg, design: p.design || cfg.design, c1: p.c1 || cfg.c1, c2: p.c2 || cfg.c2 } : cfg;
+export const effCfg = (cfg, p) => p ? { ...cfg, title: p.title || cfg.title, date: p.date || cfg.date, location: p.location || cfg.location, quote: p.quote || cfg.quote, contact: p.phone || cfg.contact, bg: p.bg || cfg.bg, design: p.design || cfg.design, c1: p.c1 || cfg.c1, c2: p.c2 || cfg.c2, cbg: p.cbg || cfg.cbg || "", lay: p.lay || cfg.lay || "" } : cfg;
 export const supportFor = (cfg, p) => ({ number: (p && p.supportNumber) || cfg.supportNumber, fee: (p && p.fee) || cfg.staffFee });
 
 export const plain = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 /* ---------- ticket image ---------- */
 const W = 1600, H = 720, STUB = 440;
+/** Changes with every release. The admin Health check compares it with the file on the server to spot a stale cached copy. */
+export const BUILD = "2026-12-25-a";
+/** The contact email is a setting (settings/event.email) that the admin types in once. It is printed small at the bottom of every ticket. */
 const BASE = new URL(".", import.meta.url).href;
 /** The Tixora logo is stored inside this file, so it shows even if the brand folder is missing. */
 export const TIXORA_MARK = "data:image/png;base64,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";
@@ -110,7 +113,10 @@ export const DESIGNS = [
   { id: "glass", name: "Photo party", group: "Parties" },
   { id: "confetti", name: "Confetti", group: "Parties" },
   { id: "disco", name: "Disco ball", group: "Parties" },
-  { id: "polaroid", name: "Polaroid", group: "Parties" }
+  { id: "polaroid", name: "Polaroid", group: "Parties" },
+  { id: "festival", name: "Festival", group: "Events", suggest: ["#14110F", "#E8D8B8"] },
+  { id: "sport", name: "Sport", group: "Events", suggest: ["#C8102E", "#FFFFFF"] },
+  { id: "custom", name: "Custom (Canva)", group: "Your own" }
 ];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -138,9 +144,34 @@ function art(x, E, rx, ry, rw, rh) {
 }
 const plate = (x, E, px, py, w, hh) => { x.fillStyle = "#FFFFFF"; rrect(x, px - 7, py - 7, w + 14, hh + 14, 14); x.fill(); if (E.mark) x.drawImage(E.mark, px, py, w, hh); };
 function brand(x, E, px, py, ink) { plate(x, E, px, py, 72, 48); x.textAlign = "left"; x.fillStyle = ink; x.font = "800 32px " + E.D; spaced(x, 2); x.fillText("TIXORA", px + 98, py + 36); spaced(x, 0); }
-function holder(x, E, L, y, maxW, labelCol, nameCol, nameMax) {
-  x.textAlign = "left"; x.fillStyle = labelCol; x.font = "700 20px " + E.B; spaced(x, 5); x.fillText("ISSUED TO" + (E.t.cat ? "  ·  " + String(E.t.cat).toUpperCase() : ""), L, y); spaced(x, 0);
-  const ns = fit(x, E.t.name, 700, E.D, nameMax || 64, 32, maxW); x.fillStyle = nameCol; x.font = "700 " + ns + "px " + E.D; x.fillText(E.t.name, L, y + ns + 10);
+/** 0 = regular, 1 = VIP, 2 = VVIP */
+export const vipLevel = (cat) => { const t = String(cat || "").toUpperCase().replace(/[^A-Z]/g, ""); return t === "VVIP" ? 2 : t === "VIP" ? 1 : 0; };
+/** Small bold tag for lists and the gate screen. */
+export function catTag(cat, big) { return h("b", { class: "vtag v" + vipLevel(cat) + (big ? " big" : ""), text: String(cat) }); }
+function vipSize(x, E, size) { x.save(); x.font = "800 " + size + "px " + E.D; spaced(x, size * .08); const w = x.measureText(vipLevel(E.t.cat) === 2 ? "VVIP" : "VIP").width + size * 1.15 + (vipLevel(E.t.cat) === 2 ? size * 1.5 : 0); x.restore(); return w; }
+/** Bold gold VIP or dark and gold VVIP badge. cy is the vertical middle. Draws nothing for a regular guest. */
+function vipPill(x, E, px, cy, size, align) {
+  const lv = vipLevel(E.t.cat); if (!lv) return 0;
+  const pw = vipSize(x, E, size), ph = size * 1.5, left = align === "c" ? px - pw / 2 : align === "r" ? px - pw : px, top = cy - ph / 2, txt = lv === 2 ? "VVIP" : "VIP";
+  x.save(); x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = size * .3; x.shadowOffsetY = size * .08;
+  if (lv === 1) { const g = x.createLinearGradient(left, top, left, top + ph); g.addColorStop(0, "#FFE28A"); g.addColorStop(1, "#F0A800"); x.fillStyle = g; rrect(x, left, top, pw, ph, ph / 2); x.fill(); }
+  else { x.fillStyle = "#14110F"; rrect(x, left, top, pw, ph, ph / 2); x.fill(); }
+  x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetY = 0;
+  if (lv === 2) { const g = x.createLinearGradient(left, top, left, top + ph); g.addColorStop(0, "#FFE28A"); g.addColorStop(1, "#F0A800"); x.strokeStyle = g; x.lineWidth = Math.max(3, size * .09); rrect(x, left + 1.5, top + 1.5, pw - 3, ph - 3, ph / 2); x.stroke(); }
+  x.textAlign = "center"; x.textBaseline = "alphabetic"; x.font = "800 " + size + "px " + E.D; spaced(x, size * .08);
+  const tx = left + pw / 2 + size * .04;
+  if (lv === 2) { x.fillStyle = "#FFD76A"; x.fillText(txt, tx, cy + size * .36); sparkle(x, left + size * .72, cy, size * .3, "#FFD76A"); sparkle(x, left + pw - size * .72, cy, size * .3, "#FFD76A"); }
+  else { x.fillStyle = "#1B1405"; x.fillText(txt, tx, cy + size * .36); }
+  x.restore(); return pw;
+}
+function holder(x, E, L, y, maxW, labelCol, nameCol, nameMax, plate) {
+  const lv = vipLevel(E.t.cat), other = E.t.cat && !lv ? "  ·  " + String(E.t.cat).toUpperCase() : "";
+  x.textAlign = "left"; x.fillStyle = labelCol; x.font = "700 20px " + E.B; spaced(x, 5); x.fillText("ISSUED TO" + other, L, y); spaced(x, 0);
+  const probe = fit(x, E.t.name, 700, E.D, nameMax || 64, 32, maxW), ps = Math.max(26, Math.round(probe * .5)), pillW = lv ? vipSize(x, E, ps) + 24 : 0;
+  const ns = fit(x, E.t.name, 700, E.D, nameMax || 64, 32, maxW - pillW); x.font = "700 " + ns + "px " + E.D; const nw = x.measureText(E.t.name).width;
+  if (plate) { x.save(); x.fillStyle = plate; const top = y + 4, bot = y + ns + 28, sk = 18, rx = L + nw + pillW + 30; x.beginPath(); x.moveTo(L - 24 + sk, top); x.lineTo(rx + sk, top); x.lineTo(rx, bot); x.lineTo(L - 24, bot); x.closePath(); x.fill(); x.restore(); }
+  x.fillStyle = nameCol; x.font = "700 " + ns + "px " + E.D; x.fillText(E.t.name, L, y + ns + 10);
+  if (lv) vipPill(x, E, L + nw + 24, y + ns + 10 - ns * .35, ps, "l");
   return y + ns + 10;
 }
 function facts(x, E, L, y0, w, labelCol, valCol, two) {
@@ -150,9 +181,10 @@ function facts(x, E, L, y0, w, labelCol, valCol, two) {
   cols.forEach((c, i) => { const cx = L + (i % per) * cw, y = y0 + Math.floor(i / per) * 84; x.fillStyle = labelCol; x.font = "700 18px " + E.B; spaced(x, 4); x.fillText(c[0], cx, y); spaced(x, 0);
     x.fillStyle = valCol; x.font = "600 " + vs + "px " + E.B; x.fillText(wrap(x, c[1], cw - 26, 1)[0], cx, y + 40); });
 }
-function foot(x, E, L, y, ink, tendo) {
+function foot(x, E, L, y, ink, tendo, maxX) {
   x.textAlign = "left"; if (tendo) x.drawImage(tendo, L, y - 33, 19, 34);
-  x.fillStyle = ink; x.globalAlpha = .75; x.font = "500 18px " + E.B; x.fillText("Powered by Tendo's Tech  ·  © " + E.year + " Tendoprosper Tech", L + (tendo ? 30 : 0), y - 6); x.globalAlpha = 1;
+  const tx = L + (tendo ? 30 : 0), txt = "Powered by Tendo's Tech  ·  © " + E.year + " Tendoprosper Tech" + (E.cfg.email ? "  ·  " + E.cfg.email : ""), fs = fit(x, txt, 500, E.B, 18, 11, (maxX || E.sx - 44) - tx);
+  x.fillStyle = ink; x.globalAlpha = .78; x.font = "500 " + fs + "px " + E.B; x.fillText(txt, tx, y - 6); x.globalAlpha = 1;
 }
 function stub(x, E, bg, ink, boxStroke) {
   const { H, sx, STUB } = E, mx = sx + STUB / 2;
@@ -161,6 +193,7 @@ function stub(x, E, bg, ink, boxStroke) {
   x.textAlign = "center"; x.fillStyle = ink; x.globalAlpha = .75; x.font = "700 20px " + E.B; spaced(x, 5); x.fillText("PERSONAL CODE", mx, 150); spaced(x, 0); x.globalAlpha = 1;
   x.fillStyle = "#FFFFFF"; x.strokeStyle = boxStroke; x.lineWidth = 6; rrect(x, mx - 175, 190, 350, 230, 26); x.fill(); x.stroke();
   x.fillStyle = lum(boxStroke) > .72 ? "#10161A" : mix(boxStroke, "#000000", .25); spaced(x, 8); const cs = fit(x, E.t.code, 800, E.M, 128, 60, 300); x.font = "800 " + cs + "px " + E.M; x.fillText(E.t.code, mx + 4, 190 + 115 + cs * .33); spaced(x, 0);
+  vipPill(x, E, mx, 500, 54, "c");
   plate(x, E, mx - 36, H - 132, 72, 48); x.fillStyle = ink; x.font = "800 22px " + E.D; spaced(x, 3); x.fillText("TIXORA", mx, H - 40); spaced(x, 0); x.textAlign = "left";
 }
 const DRAW = {
@@ -249,6 +282,7 @@ function stubGlass(x, E, tint, ink, stroke) {
   x.textAlign = "center"; x.fillStyle = ink; x.globalAlpha = .8; x.font = "700 20px " + E.B; spaced(x, 5); x.fillText("PERSONAL CODE", mx, 150); spaced(x, 0); x.globalAlpha = 1;
   x.save(); x.fillStyle = "rgba(0,0,0,.4)"; x.strokeStyle = stroke; x.lineWidth = 6; x.shadowColor = stroke; x.shadowBlur = 20; rrect(x, mx - 175, 190, 350, 230, 26); x.fill(); x.stroke(); x.restore();
   x.save(); x.fillStyle = "#FFFFFF"; x.shadowColor = stroke; x.shadowBlur = 16; spaced(x, 8); const cs = fit(x, E.t.code, 800, E.M, 128, 60, 300); x.font = "800 " + cs + "px " + E.M; x.fillText(E.t.code, mx + 4, 190 + 115 + cs * .33); spaced(x, 0); x.restore();
+  vipPill(x, E, mx, 500, 54, "c");
   plate(x, E, mx - 36, H - 132, 72, 48); x.fillStyle = ink; x.font = "800 22px " + E.D; spaced(x, 3); x.fillText("TIXORA", mx, H - 40); spaced(x, 0); x.textAlign = "left";
 }
 function pill(x, E, rightX, py, fill) {
@@ -349,14 +383,82 @@ Object.assign(DRAW, {
     stub(x, E, mix(c1, "#FFFFFF", .93), c1, c1);
   }
 });
+
+const archPath = (x, ax, ay, aw, ah) => { x.beginPath(); x.moveTo(ax, ay + ah); x.lineTo(ax, ay + aw / 2); x.arc(ax + aw / 2, ay + aw / 2, aw / 2, Math.PI, 0); x.lineTo(ax + aw, ay + ah); x.closePath(); };
+Object.assign(DRAW, {
+  /* black and beige festival poster: arched photo, big capital title, stars */
+  festival(x, E) {
+    const { H, sx, L, c1, c2, D, B } = E, aw = 330, ax = sx - aw - 70, ay = 64, ah = H - 128, maxW = ax - L - 104;
+    x.fillStyle = c1; x.fillRect(0, 0, sx, H);
+    const vg = x.createRadialGradient(ax + aw / 2, H * .35, 60, ax + aw / 2, H * .35, 780); vg.addColorStop(0, rgba(mix(c1, c2, .22), 1)); vg.addColorStop(1, rgba(c1, 0)); x.fillStyle = vg; x.fillRect(0, 0, sx, H);
+    for (let i = 3; i >= 1; i--) { archPath(x, ax - i * 24, ay - i * 24, aw + i * 48, ah + i * 24); x.strokeStyle = rgba(c2, .55 - i * .12); x.lineWidth = 3; x.stroke(); }
+    x.save(); archPath(x, ax, ay, aw, ah); x.clip(); art(x, E, ax, ay, aw, ah); x.restore();
+    archPath(x, ax, ay, aw, ah); x.strokeStyle = c2; x.lineWidth = 10; x.stroke();
+    brand(x, E, L, 46, c2);
+    for (let i = 0; i < 3; i++) sparkle(x, L + 12 + i * 38, 142, 12, c2);
+    x.textAlign = "left"; x.fillStyle = c2; const T = String(E.cfg.title || "Festival").toUpperCase(), ts = fit(x, T, 800, D, 80, 38, maxW); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, T, maxW, 3); tl.forEach((l, i) => x.fillText(l, L, 214 + i * (ts + 4)));
+    const hy = holder(x, E, L, 214 + (tl.length - 1) * (ts + 4) + 54, maxW, c2, "#FFFFFF", 54);
+    x.fillStyle = rgba(c2, .85); x.fillRect(L, hy + 34, 90, 5); x.font = "700 20px " + B; spaced(x, 8); x.fillText("ADMIT ONE  ·  LIVE MUSIC", L + 112, hy + 44); spaced(x, 0);
+    facts(x, E, L, H - 232, maxW, c2, "#FFFFFF", true);
+    foot(x, E, L, H - 36, c2, E.tw);
+    stub(x, E, c2, inkOn(c2), c1);
+  },
+  /* red sport poster: speed stripes, slanted photo, italic capitals */
+  sport(x, E) {
+    const { H, sx, L, c1, c2, D, B } = E, slant = 150, px = sx - 330, maxTop = px - slant * .55 - 30 - L, maxLow = px - slant - 30 - L;
+    x.fillStyle = c1; x.fillRect(0, 0, sx, H);
+    const sg = x.createLinearGradient(0, 0, sx, H); sg.addColorStop(0, "rgba(0,0,0,0)"); sg.addColorStop(1, "rgba(0,0,0,.38)"); x.fillStyle = sg; x.fillRect(0, 0, sx, H);
+    for (let i = 0; i < 9; i++) { const o = i * 130 - 100, hi = i % 3 === 0; x.fillStyle = hi ? rgba(c2, .1) : "rgba(0,0,0,.13)"; x.beginPath(); x.moveTo(o, 0); x.lineTo(o + 58, 0); x.lineTo(o + 58 - slant, H); x.lineTo(o - slant, H); x.closePath(); x.fill(); }
+    x.save(); x.beginPath(); x.moveTo(px, 0); x.lineTo(sx, 0); x.lineTo(sx, H); x.lineTo(px - slant, H); x.closePath(); x.clip(); art(x, E, px - slant, 0, sx - px + slant, H); x.fillStyle = rgba(c1, .22); x.fillRect(px - slant, 0, sx - px + slant, H); x.restore();
+    x.strokeStyle = c2; x.lineWidth = 16; x.beginPath(); x.moveTo(px, -4); x.lineTo(px - slant, H + 4); x.stroke();
+    x.strokeStyle = "rgba(0,0,0,.35)"; x.lineWidth = 6; x.beginPath(); x.moveTo(px - 28, -4); x.lineTo(px - 28 - slant, H + 4); x.stroke();
+    brand(x, E, L, 46, "#FFFFFF"); pill(x, E, L + Math.min(maxTop, 520), 52, c2);
+    const T = String(E.cfg.title || "Event").toUpperCase(); x.textAlign = "left"; x.fillStyle = "#FFFFFF"; const ts = fit(x, T, 800, D, 84, 38, maxTop - 24); x.font = "800 " + ts + "px " + D;
+    const tl = wrap(x, T, maxTop - 24, 2); tl.forEach((l, i) => { const yy = 204 + i * (ts + 6); x.save(); x.transform(1, 0, -.2, 1, .2 * yy, 0); x.fillText(l, L, yy); x.restore(); });
+    const ty = 204 + (tl.length - 1) * (ts + 6); x.fillStyle = c2; x.beginPath(); x.moveTo(L + 20, ty + 24); x.lineTo(L + 200, ty + 24); x.lineTo(L + 190, ty + 36); x.lineTo(L + 10, ty + 36); x.closePath(); x.fill();
+    holder(x, E, L, ty + 84, maxTop - 10, rgba("#FFFFFF", .85), c1, 56, "#FFFFFF");
+    facts(x, E, L, H - 232, maxLow, rgba("#FFFFFF", .78), "#FFFFFF", true);
+    foot(x, E, L, H - 36, "#FFFFFF", E.tw, px - slant - 14);
+    stub(x, E, mix(c1, "#FFFFFF", .93), c1, c1);
+  },
+  /* the admin uploads one picture for the whole ticket (for example from Canva) and places the text on it */
+  custom(x, E) {
+    const { W, H, sx } = E, lay = parseLayout(E.cfg.lay), ink = lay.ink, sample = !!E.t.sample;
+    if (E.img) cover(x, E.img, 0, 0, W, H);
+    else {
+      const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, mix(E.c1, "#000000", .4)); g.addColorStop(1, mix(E.c1, E.c2, .45)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.save(); x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 4; x.setLineDash([16, 14]); rrect(x, 10, 10, W - 20, H - 20, 28); x.stroke(); x.restore();
+      x.fillStyle = "rgba(255,255,255,.75)"; x.font = "600 26px " + E.B; x.textAlign = "center"; x.fillText("Your ticket picture goes here", sx / 2, 84); x.textAlign = "left";
+    }
+    const val = { title: E.cfg.title || (sample ? "Event title" : ""), name: E.t.name, code: E.t.code, date: E.cfg.date ? fmtDay(E.cfg.date) : (sample ? "Event date" : ""), host: E.cfg.contact || (sample ? "Host number" : ""), issued: fmtDate(E.issued), mail: E.cfg.email || (sample ? "your@email.com" : "") };
+    ITEM_KEYS.forEach((k) => {
+      const it = lay.items[k]; if (!it.on) return; const pxx = it.x / 100 * W, pyy = it.y / 100 * H;
+      if (k === "vip") { vipPill(x, E, pxx, pyy, it.s, it.a); return; }
+      const txt = String(val[k] || ""); if (!txt) return;
+      const fam = k === "code" ? E.M : (k === "title" || k === "name") ? E.D : E.B, wt = k === "code" || k === "title" ? 800 : k === "name" ? 700 : k === "mail" ? 500 : 600;
+      const room = it.a === "c" ? 2 * Math.min(pxx, W - pxx) - 24 : it.a === "r" ? pxx - 24 : (pxx < sx ? sx - pxx - 24 : W - pxx - 24), mw = Math.max(80, room);
+      x.save(); x.textAlign = it.a === "c" ? "center" : it.a === "r" ? "right" : "left"; x.fillStyle = ink; if (k === "mail") x.globalAlpha = .9;
+      if (lay.sh) { x.shadowColor = lum(ink) > .5 ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.6)"; x.shadowBlur = Math.max(4, it.s * .12); }
+      if (k === "code") spaced(x, it.s * .09);
+      const fs = fit(x, txt, wt, fam, it.s, Math.max(10, it.s * .45), mw); x.font = wt + " " + fs + "px " + fam; x.fillText(txt, pxx, pyy, mw); x.restore();
+    });
+  }
+});
 const okColor = (v, d) => (HEX.test(String(v || "")) ? String(v) : d);
+const _ic = new Map();
+async function picture(src) {
+  if (!src) return null; if (_ic.has(src)) return _ic.get(src);
+  let i = null; try { i = await loadImg(src); } catch (e) { i = null; }
+  if (_ic.size >= 4) _ic.delete(_ic.keys().next().value); _ic.set(src, i); return i;
+}
 /** t = {name, code, issuedAt (Date|string)}, cfg = settings plus design, c1, c2. scale below 1 makes a small preview. */
 export async function renderTicket(t, cfg, scale) {
   scale = scale || 1; await ensureFonts();
   const c = document.createElement("canvas"); c.width = Math.round(W * scale); c.height = Math.round(H * scale); const x = c.getContext("2d"); x.scale(scale, scale);
   const c1 = okColor(cfg.c1, DEFAULTS.c1), c2 = okColor(cfg.c2, DEFAULTS.c2), design = DRAW[cfg.design] ? cfg.design : DEFAULTS.design;
   const [mark, tw, td] = await Promise.all([tixoraImg(), tendoImg("#ffffff"), tendoImg("#10161A")]);
-  let img = null; if (cfg.bg) { try { img = await loadImg(cfg.bg); } catch (e) { img = null; } }
+  const img = await picture(design === "custom" ? cfg.cbg : cfg.bg);
   const issued = new Date(t.issuedAt);
   const E = { t, cfg, img, mark, tw, td, c1, c2, W, H, STUB, sx: W - STUB, L: 76, issued, year: (isNaN(issued) ? new Date() : issued).getFullYear(),
     D: '"Bricolage Grotesque","Trebuchet MS",sans-serif', B: '"DM Sans",system-ui,sans-serif', M: "ui-monospace,Menlo,Consolas,monospace" };
@@ -364,14 +466,16 @@ export async function renderTicket(t, cfg, scale) {
   return c;
 }
 /* ---------- design picker (admin) ---------- */
-const SAMPLE = { name: "Amina Namukasa", code: "K7M2Q", issuedAt: new Date() };
+const SAMPLE = { name: "Amina Namukasa", code: "K7M2Q", issuedAt: new Date(), sample: true };
 /** Draws a row of small ticket previews, one per design, plus two colour pickers. st = {design, c1, c2} is changed in place. */
 export function designPicker(host, st, opts) {
   opts = opts || {}; host.replaceChildren();
   const thumbs = {}, btns = {}; let timer = 0, seq = 0;
   const grid = h("div", { class: "dgrid", role: "radiogroup", "aria-label": "Ticket design" });
-  const mark = () => DESIGNS.forEach((d) => btns[d.id].setAttribute("aria-checked", String(st.design === d.id)));
+  const mark = () => { DESIGNS.forEach((d) => btns[d.id].setAttribute("aria-checked", String(st.design === d.id))); sug.hidden = !suggestFor(); };
+  const suggestFor = () => { const d = DESIGNS.find((q) => q.id === st.design); return d && d.suggest && (st.c1 !== d.suggest[0] || st.c2 !== d.suggest[1]) ? d.suggest : null; };
   let lastGroup = "";
+  const sug = h("button", { type: "button", class: "btn small", hidden: true, text: "Use this design's suggested colours", onclick: () => { const q = suggestFor(); if (!q) return; st.c1 = q[0]; st.c2 = q[1]; a.i.value = st.c1; b.i.value = st.c2; mark(); paint(); opts.onChange && opts.onChange(); } });
   DESIGNS.forEach((d) => {
     if (d.group !== lastGroup) { lastGroup = d.group; grid.append(h("div", { class: "dgroup", text: d.group })); }
     const cv = h("canvas", { class: "dthumb", width: 352, height: 158, "aria-hidden": "true" }); thumbs[d.id] = cv;
@@ -379,10 +483,10 @@ export function designPicker(host, st, opts) {
     grid.append(btns[d.id]);
   });
   const col = (key, label) => { const i = h("input", { type: "color", id: "dz" + key + Math.random().toString(36).slice(2, 6), value: st[key], "aria-label": label });
-    i.addEventListener("input", () => { st[key] = i.value; paint(); opts.onChange && opts.onChange(); }); return { i, w: h("label", { class: "dcol" }, i, h("span", { text: label })) }; };
+    i.addEventListener("input", () => { st[key] = i.value; mark(); paint(); opts.onChange && opts.onChange(); }); return { i, w: h("label", { class: "dcol" }, i, h("span", { text: label })) }; };
   const a = col("c1", "Main colour"), b = col("c2", "Accent colour");
-  const reset = h("button", { type: "button", class: "btn small", text: "Reset colours", onclick: () => { st.c1 = DEFAULTS.c1; st.c2 = DEFAULTS.c2; a.i.value = st.c1; b.i.value = st.c2; paint(); opts.onChange && opts.onChange(); } });
-  host.append(grid, h("div", { class: "dcols" }, a.w, b.w, reset)); mark();
+  const reset = h("button", { type: "button", class: "btn small", text: "Reset colours", onclick: () => { st.c1 = DEFAULTS.c1; st.c2 = DEFAULTS.c2; a.i.value = st.c1; b.i.value = st.c2; mark(); paint(); opts.onChange && opts.onChange(); } });
+  host.append(grid, h("div", { class: "dcols" }, a.w, b.w, reset, sug)); mark();
   async function run() { const my = ++seq; const base = { ...(opts.cfg ? opts.cfg() : {}), c1: st.c1, c2: st.c2 };
     for (const d of DESIGNS) { let c; try { c = await renderTicket({ ...SAMPLE, issuedAt: new Date() }, { ...base, design: d.id }, .22); } catch (e) { return; } if (my !== seq) return; const cx = thumbs[d.id].getContext("2d"); cx.clearRect(0, 0, 352, 158); cx.drawImage(c, 0, 0); } }
   function paint() { clearTimeout(timer); timer = setTimeout(run, 120); }
@@ -442,17 +546,96 @@ export async function shareTicketImage(canvas, t, cfg) {
   } catch (e) { return !!(e && e.name === "AbortError"); }
 }
 /** Reads an image file and returns a JPEG data URL under `limit` characters, or throws. */
-export function readImage(file, cw, limit) {
+export function readImage(file, cw, limit, ratio) {
   return new Promise((res, rej) => {
     const fr = new FileReader();
     fr.onerror = () => rej(new Error("read"));
     fr.onload = () => { const im = new Image(); im.onerror = () => rej(new Error("read")); im.onload = () => {
-      const ch = Math.round(cw * 3 / 4), cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
-      const sc = Math.max(cw / im.width, ch / im.height); cv.getContext("2d").drawImage(im, (cw - im.width * sc) / 2, (ch - im.height * sc) / 2, im.width * sc, im.height * sc);
-      let out = ""; for (const q of [.8, .65, .5, .4, .3]) { out = cv.toDataURL("image/jpeg", q); if (out.length < limit) break; }
-      out.length < limit ? res(out) : rej(new Error("big")); }; im.src = fr.result; };
+      for (const k of [1, .8, .64]) {
+        const w = Math.round(cw * k), ch = Math.round(w * (ratio || .75)), cv = document.createElement("canvas"); cv.width = w; cv.height = ch;
+        const sc = Math.max(w / im.width, ch / im.height); cv.getContext("2d").drawImage(im, (w - im.width * sc) / 2, (ch - im.height * sc) / 2, im.width * sc, im.height * sc);
+        for (const q of [.82, .68, .54, .42, .32]) { const out = cv.toDataURL("image/jpeg", q); if (out.length < limit) { res(out); return; } }
+      }
+      rej(new Error("big")); }; im.src = fr.result; };
     fr.readAsDataURL(file);
   });
+}
+
+/* ---------- Custom design: the admin places the text on one uploaded picture ---------- */
+const ITEM_KEYS = ["title", "name", "code", "date", "host", "issued", "vip", "mail"];
+export const ITEM_LABELS = { title: "Event title", name: "Guest name", code: "Personal code", date: "Event date", host: "Host number", issued: "Date issued", vip: "VIP tag", mail: "Email line" };
+export function defaultLayout() {
+  const cx = Math.round((W - STUB / 2) / W * 1000) / 10;
+  return { ink: "#FFFFFF", sh: 1, items: {
+    title: { on: 1, x: 5, y: 24, s: 72, a: "l" }, name: { on: 1, x: 5, y: 50, s: 58, a: "l" },
+    host: { on: 1, x: 5, y: 72, s: 30, a: "l" }, date: { on: 1, x: 27, y: 72, s: 30, a: "l" }, issued: { on: 1, x: 49, y: 72, s: 30, a: "l" },
+    code: { on: 1, x: cx, y: 54, s: 96, a: "c" }, vip: { on: 1, x: 5, y: 87, s: 40, a: "l" }, mail: { on: 1, x: 5, y: 95, s: 18, a: "l" } } };
+}
+/** Accepts a JSON string or an object and always returns a complete, clamped layout. */
+export function parseLayout(v) {
+  let o = null; try { o = typeof v === "string" ? (v ? JSON.parse(v) : null) : v; } catch (e) { o = null; }
+  const d = defaultLayout(); if (!o || typeof o !== "object") return d;
+  const num = (n, lo, hi, f) => { n = Number(n); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n * 10) / 10)) : f; };
+  const out = { ink: okColor(o.ink, d.ink), sh: o.sh === 0 || o.sh === false ? 0 : 1, items: {} };
+  ITEM_KEYS.forEach((k) => { const q = (o.items && o.items[k]) || {}, f = d.items[k];
+    out.items[k] = { on: q.on === 0 || q.on === false ? 0 : q.on === undefined ? f.on : 1, x: num(q.x, 0, 100, f.x), y: num(q.y, 0, 100, f.y), s: num(q.s, 10, 200, f.s), a: q.a === "l" || q.a === "c" || q.a === "r" ? q.a : f.a }; });
+  return out;
+}
+let uidN = 0; const uid = (p) => p + (++uidN);
+/** Editor for the Custom design. st = {cbg, lay}, changed in place. Pick an item, then tap or drag on the preview to place it. */
+export function layoutEditor(host, st, opts) {
+  opts = opts || {}; host.replaceChildren(); st.lay = parseLayout(st.lay); st.cbg = st.cbg || "";
+  let sel = "name", seq = 0, down = false, raf = 0;
+  const prev = h("canvas", { class: "lprev", width: 800, height: 360, "aria-label": "Ticket preview. Tap or drag to move the selected item.", style: "touch-action:none" });
+  const chips = h("div", { class: "seg", role: "radiogroup", "aria-label": "Item to place" }), cb = {};
+  ITEM_KEYS.forEach((k) => { cb[k] = h("button", { type: "button", class: "segb", role: "radio", "aria-checked": "false", text: ITEM_LABELS[k], onclick: () => { sel = k; sync(); draw(); } }); chips.append(cb[k]); });
+  const idOn = uid("lon"), idSz = uid("lsz"), idInk = uid("lik"), idSh = uid("lsh"), idF = uid("lfl");
+  const on = h("input", { type: "checkbox", id: idOn, style: "width:22px;height:22px" }), sz = h("input", { type: "range", id: idSz, min: 10, max: 200, step: 1 }), szv = h("b", { class: "hint" });
+  const al = {}; const aBox = h("div", { class: "seg", role: "radiogroup", "aria-label": "Text alignment" });
+  [["l", "Left"], ["c", "Centre"], ["r", "Right"]].forEach(([v, t]) => { al[v] = h("button", { type: "button", class: "segb", role: "radio", "aria-checked": "false", text: t, onclick: () => { st.lay.items[sel].a = v; sync(); change(); } }); aBox.append(al[v]); });
+  const ink = h("input", { type: "color", id: idInk, value: st.lay.ink, "aria-label": "Text colour" }), sh = h("input", { type: "checkbox", id: idSh, style: "width:22px;height:22px" });
+  const file = h("input", { type: "file", id: idF, accept: "image/jpeg,image/png,image/webp" }), note = h("div", { class: "hint", role: "status" });
+  const clear = h("button", { type: "button", class: "btn small danger", text: "Remove picture", hidden: true, onclick: () => { st.cbg = ""; file.value = ""; sync(); change(); } });
+  const reset = h("button", { type: "button", class: "btn small", text: "Reset positions", onclick: () => { const c = st.lay.ink, s2 = st.lay.sh; st.lay = defaultLayout(); st.lay.ink = c; st.lay.sh = s2; sync(); change(); } });
+  host.append(
+    h("div", { class: "field" }, h("label", { for: idF, text: "Ticket picture (the whole ticket)" }), file, clear, note,
+      h("span", { class: "hint", text: "Export your Canva design as PNG or JPG. Best shape is wide, 20 by 9 (for example 1600 by 720 px). Leave empty spaces where the name, code and dates should go." })),
+    h("div", { class: "field" }, h("label", { text: "1. Choose an item   2. Tap or drag on the ticket to place it" }), chips, prev,
+      h("span", { class: "hint", text: "The orange dot is where the text starts (its middle for Centre, its end for Right). The sample shows a VIP tag. Real tickets show it only for VIP and VVIP guests." })),
+    h("div", { class: "field" }, h("label", { style: "display:flex;gap:10px;align-items:center" }, on, " Show this item"),
+      h("label", { for: idSz, text: "Size" }), h("div", { style: "display:flex;gap:10px;align-items:center" }, sz, szv), aBox),
+    h("div", { class: "dcols" }, h("label", { class: "dcol", for: idInk }, ink, h("span", { text: "Text colour" })), h("label", { class: "dcol", for: idSh }, sh, h("span", { text: "Soft shadow behind text" })), reset));
+  function sync() {
+    ITEM_KEYS.forEach((k) => cb[k].setAttribute("aria-checked", String(k === sel)));
+    const it = st.lay.items[sel]; on.checked = !!it.on; sz.value = it.s; szv.textContent = Math.round(it.s) + " px"; ["l", "c", "r"].forEach((v) => al[v].setAttribute("aria-checked", String(it.a === v)));
+    ink.value = st.lay.ink; sh.checked = !!st.lay.sh; clear.hidden = !st.cbg;
+  }
+  async function draw() {
+    const my = ++seq, cfg = { ...(opts.cfg ? opts.cfg() : {}), design: "custom", cbg: st.cbg, lay: JSON.stringify(st.lay) }; let c;
+    try { c = await renderTicket({ name: "Tendo Job Prosper", code: "K7M2Q", cat: "VIP", issuedAt: new Date(), sample: true }, cfg, .5); } catch (e) { return; }
+    if (my !== seq) return; const g = prev.getContext("2d"); g.clearRect(0, 0, 800, 360); g.drawImage(c, 0, 0, 800, 360);
+    const it = st.lay.items[sel], mx = it.x / 100 * 800, my2 = it.y / 100 * 360; g.save(); g.lineWidth = 3; g.strokeStyle = "#FFFFFF"; g.fillStyle = "#FF7A45";
+    g.beginPath(); g.arc(mx, my2, 9, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore();
+  }
+  const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  const change = () => { draw(); opts.onChange && opts.onChange(); };
+  const at = (e) => { const r = prev.getBoundingClientRect(), it = st.lay.items[sel]; it.x = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)) * 10) / 10; it.y = Math.round(Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)) * 10) / 10; later(); };
+  prev.addEventListener("pointerdown", (e) => { down = true; try { prev.setPointerCapture(e.pointerId); } catch (x) {} at(e); });
+  prev.addEventListener("pointermove", (e) => { if (down) at(e); });
+  const up = () => { if (down) { down = false; opts.onChange && opts.onChange(); } }; prev.addEventListener("pointerup", up); prev.addEventListener("pointercancel", up);
+  on.addEventListener("change", () => { st.lay.items[sel].on = on.checked ? 1 : 0; change(); });
+  sz.addEventListener("input", () => { st.lay.items[sel].s = Number(sz.value); szv.textContent = Math.round(Number(sz.value)) + " px"; later(); });
+  sz.addEventListener("change", () => opts.onChange && opts.onChange());
+  ink.addEventListener("input", () => { st.lay.ink = ink.value; later(); }); ink.addEventListener("change", () => opts.onChange && opts.onChange());
+  sh.addEventListener("change", () => { st.lay.sh = sh.checked ? 1 : 0; change(); });
+  file.addEventListener("change", async () => {
+    const f = file.files && file.files[0]; if (!f) return; note.textContent = "Reading the picture...";
+    try { st.cbg = await readImage(f, 1600, 360000, 720 / 1600); note.textContent = "Picture added. It was shrunk to keep the site fast."; }
+    catch (e) { note.textContent = e && e.message === "big" ? "That picture is too detailed. Export a smaller or simpler one, for example JPG." : "That file could not be read. Use a JPG, PNG or WebP picture."; }
+    sync(); change();
+  });
+  sync(); draw();
+  return { refresh: draw };
 }
 
 export const LOGO_SVG = '<img class="logo" src="' + TIXORA_MARK + '" alt="Tixora" width="60" height="40">';

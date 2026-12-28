@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tixora Events</title>
+<meta name="description" content="Concerts, games and parties. Pick a ticket, pay by mobile money and get it on WhatsApp.">
+<meta name="theme-color" content="#0C0F10">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
+<link rel="modulepreload" href="common.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="events.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="events.html"><img id="logo" alt="Tixora" width="54" height="36"><div><b>Tixora Events</b><span>Concerts · Games · Parties</span></div></a>
+    <button class="pillbtn" id="btnMine" type="button" hidden>My tickets</button>
+    <button class="pillbtn" id="btnIn" type="button">Sign in</button>
+    <button class="avatar" id="btnAcct" type="button" hidden aria-label="Account"></button>
+  </header>
+
+  <section class="intro">
+    <h1>Find your next night out</h1>
+    <p>Pick a ticket, pay by mobile money and get your ticket on WhatsApp.</p>
+  </section>
+
+  <div class="chips" id="chips" role="group" aria-label="Event type">
+    <button class="chip" type="button" data-k="all" aria-pressed="true">All</button>
+    <button class="chip" type="button" data-k="concert" aria-pressed="false">Concerts</button>
+    <button class="chip" type="button" data-k="game" aria-pressed="false">Games</button>
+    <button class="chip" type="button" data-k="party" aria-pressed="false">Parties</button>
+    <button class="chip" type="button" data-k="other" aria-pressed="false">Other</button>
+  </div>
+
+  <div id="noconf" class="empty" hidden><b>Not connected yet</b>This site is missing its Firebase settings.</div>
+  <section id="feature" hidden></section>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div id="empty" class="empty" hidden></div>
+
+  <footer class="foot"><span>Organising an event? Staff can send it to the admin from the Tixora staff page.</span><span><a href="index.html">About Tixora</a> · © Tendoprosper Tech · Built by Tendo's Tech</span></footer>
+</div>
+
+<div class="overlay" id="ov" hidden role="dialog" aria-modal="true" aria-label="Event"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module">
+import { $, h, fmtDay, fmtDate, initials, toast, money, waDigits, TIXORA_MARK, configured, app, db, collection, doc, onSnapshot, query, where, setDoc, serverTimestamp } from "./common.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+$("#logo").src = TIXORA_MARK;
+const KINDS = { concert: "Concert", game: "Game", party: "Party", other: "Event" };
+const S = { list: [], ready: false, kind: "all", user: null, sel: null, type: "", step: "detail", orders: [], unsubO: null, err: "" };
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const timeText = (t) => { if (!/^\d{1,2}:\d{2}$/.test(t || "")) return ""; const [hh, mm] = t.split(":").map(Number); return ((hh % 12) || 12) + ":" + String(mm).padStart(2, "0") + " " + (hh < 12 ? "AM" : "PM"); };
+const prices = (e) => [["Ordinary", e.pOrd], ["VIP", e.pVip], ["VVIP", e.pVvip]].filter((p) => Number(p[1]) > 0);
+const lowest = (e) => Math.min(...prices(e).map((p) => Number(p[1])));
+const hue = (s) => { let x = 0; for (const c of String(s)) x = (x * 31 + c.charCodeAt(0)) % 360; return x; };
+const whenText = (e) => [e.date ? fmtDay(e.date) : "", timeText(e.time)].filter(Boolean).join(" · ") || "Date to be announced";
+
+function posterBox(e, cls) {
+  const box = h("div", { class: "poster " + (cls || "") });
+  if (e.poster) box.append(h("img", { src: e.poster, alt: "Poster for " + e.title, loading: "lazy", decoding: "async" }));
+  else { box.style.background = "linear-gradient(145deg,hsl(" + hue(e.title) + " 55% 30%),hsl(" + ((hue(e.title) + 60) % 360) + " 60% 16%))"; box.append(h("div", { class: "ph", text: initials(e.title) })); }
+  return box;
+}
+function visible() {
+  const t = today();
+  return S.list.filter((e) => prices(e).length && (!e.date || e.date >= t) && (S.kind === "all" || e.kind === S.kind))
+    .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.title.localeCompare(b.title));
+}
+function renderList() {
+  const L = visible(), grid = $("#grid"), feat = $("#feature"), empty = $("#empty");
+  grid.replaceChildren(); feat.replaceChildren(); feat.hidden = true; empty.hidden = true;
+  if (!configured) { $("#noconf").hidden = false; return; }
+  if (!S.ready) { empty.hidden = false; empty.replaceChildren(h("b", { text: "Loading events..." })); return; }
+  if (!L.length) { empty.hidden = false; empty.replaceChildren(h("b", { text: S.list.length ? "Nothing in this group yet" : "No events yet" }), S.list.length ? "Try another group above." : "New events will show here as soon as organisers list them."); return; }
+  const first = L[0]; feat.hidden = false;
+  feat.append(h("article", { class: "feature" }, posterBox(first),
+    h("div", { class: "info" }, h("span", { class: "kicker", text: KINDS[first.kind] || "Event" }), h("h2", { text: first.title }),
+      h("div", { class: "meta" }, h("span", null, h("b", { text: whenText(first) })), first.location ? h("span", { text: first.location }) : null),
+      h("div", { class: "from" }, "Tickets from ", h("b", { text: money(lowest(first)) })),
+      h("div", null, h("button", { class: "gold", type: "button", text: "Get your ticket now", onclick: () => openEvent(first) })))));
+  L.slice(1).forEach((e) => {
+    const c = h("article", { class: "card", tabindex: "0", role: "button", "aria-label": e.title + ", " + whenText(e), onclick: () => openEvent(e) },
+      h("div", { class: "poster" }), h("div", { class: "body" }, h("h3", { text: e.title }), h("div", { class: "when", text: whenText(e) }),
+        h("div", { class: "row" }, h("span", { class: "price" }, "From ", h("b", { text: money(lowest(e)) })), h("span", { class: "mini", text: "Get ticket" }))));
+    c.firstChild.replaceWith(posterBox(e)); c.firstChild.append(h("span", { class: "tag", text: KINDS[e.kind] || "Event" }));
+    c.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openEvent(e); } });
+    grid.append(c);
+  });
+}
+$("#chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.kind = b.dataset.k; document.querySelectorAll("#chips .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); renderList(); });
+
+/* ---------- sheet ---------- */
+const closeBtn = () => h("button", { class: "close", type: "button", "aria-label": "Close", text: "×", onclick: closeSheet });
+function closeSheet() { $("#ov").hidden = true; S.sel = null; S.step = "detail"; document.body.style.overflow = ""; }
+function showSheet(...kids) { const s = $("#sheet"); s.replaceChildren(...kids); $("#ov").hidden = false; document.body.style.overflow = "hidden"; s.scrollTop = 0; }
+$("#ov").addEventListener("click", (e) => { if (e.target.id === "ov") closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#ov").hidden) closeSheet(); });
+
+function openEvent(e) { S.sel = e; S.type = prices(e)[0][0]; S.step = "detail"; S.err = ""; renderSheet(); }
+const priceOf = (e, t) => Number((prices(e).find((p) => p[0] === t) || [0, 0])[1]);
+function renderSheet() {
+  const e = S.sel; if (!e) return;
+  if (S.step === "detail") return showDetail(e);
+  if (S.step === "signin") return showSignin(e);
+  if (S.step === "order") return showOrder(e);
+  if (S.step === "done") return showDone(e);
+}
+function showDetail(e) {
+  const typeBtns = prices(e).map(([t, p]) => h("button", { class: "type", type: "button", role: "radio", "aria-checked": String(S.type === t), onclick: () => { S.type = t; renderSheet(); } },
+    h("span", null, h("b", { text: t }), h("small", { text: t === "Ordinary" ? "General entry" : t === "VIP" ? "Priority entry and a VIP tag on your ticket" : "The best access, with a VVIP tag" })), h("span", { class: "amt", text: money(p) })));
+  const maps = e.location ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.location) : "";
+  showSheet(closeBtn(), posterBox(e), h("h2", { text: e.title }),
+    h("div", { class: "facts" },
+      h("div", { class: "fact" }, h("span", { text: "When" }), h("span", { text: whenText(e) })),
+      e.location ? h("div", { class: "fact" }, h("span", { text: "Where" }), h("span", null, e.location, " ", h("a", { href: maps, target: "_blank", rel: "noopener", text: "Map" }))) : null,
+      e.staffName ? h("div", { class: "fact" }, h("span", { text: "By" }), h("span", { text: e.staffName })) : null),
+    e.desc ? h("p", { class: "desc", text: e.desc }) : null,
+    h("div", { class: "types", role: "radiogroup", "aria-label": "Ticket type" }, typeBtns),
+    h("div", { class: "sticky" }, h("button", { class: "gold block", type: "button", text: "Get your ticket now · " + money(priceOf(e, S.type)), onclick: () => { S.step = S.user ? "order" : "signin"; renderSheet(); } })));
+}
+async function doSignIn() {
+  if (!configured) return;
+  try { await signInWithPopup(getAuth(app), new GoogleAuthProvider()); return true; }
+  catch (err) { S.err = "Sign in did not finish. Allow pop-ups and try again."; return false; }
+}
+function showSignin(e) {
+  const err = h("div", { class: "err", role: "alert", text: S.err });
+  showSheet(closeBtn(), h("div", { class: "done" }, h("h2", { text: "Sign in to get your ticket" }),
+    h("p", { class: "desc", text: "Sign in with Google so the organiser knows who is asking for the ticket. We never post anything." }),
+    h("p", { class: "desc" }, h("b", { text: e.title }), " · ", S.type, " · ", money(priceOf(e, S.type))), err,
+    h("button", { class: "gold block", type: "button", text: "Sign in with Google", onclick: async () => { const ok = await doSignIn(); if (!ok) { err.textContent = S.err; } } }),
+    h("button", { class: "ghost", type: "button", text: "Back", onclick: () => { S.step = "detail"; renderSheet(); } })));
+}
+let sending = false;
+function showOrder(e) {
+  const amount = priceOf(e, S.type), u = S.user;
+  const fName = h("input", { type: "text", id: "oName", maxlength: "60", autocomplete: "name", value: (u && u.displayName) || "" });
+  const fWa = h("input", { type: "tel", id: "oWa", maxlength: "20", inputmode: "tel", autocomplete: "tel", placeholder: "+256 7XX XXX XXX" });
+  const fRef = h("input", { type: "text", id: "oRef", maxlength: "60", autocomplete: "off", placeholder: "e.g. the ID in the payment message" });
+  const fPaid = h("input", { type: "checkbox", id: "oPaid" });
+  const err = h("div", { class: "err", id: "oErr", role: "alert" }), go = h("button", { class: "gold block", type: "submit", text: "Send my ticket request" });
+  const form = h("form", { novalidate: true, style: "display:flex;flex-direction:column;gap:14px" },
+    h("div", { class: "total" }, h("span", { text: S.type + " ticket" }), h("b", { text: money(amount) })),
+    h("div", { class: "pay" }, h("h3", { text: "How to pay with mobile money" }),
+      h("ol", null, h("li", { text: "Open MTN MoMo (*165#) or Airtel Money (*185#)." }), h("li", null, "Send ", h("b", { text: money(amount) }), " to:"), h("li", { text: "Keep the confirmation message. It has a transaction ID." })),
+      h("div", { class: "num", text: e.payNumber }), e.payName ? h("div", { class: "hint", text: "Name on the number: " + e.payName }) : null),
+    h("div", { class: "field" }, h("label", { for: "oName", text: "Your full name" }), fName),
+    h("div", { class: "field" }, h("label", { for: "oWa", text: "Your WhatsApp number" }), fWa, h("span", { class: "hint", text: "Your ticket will be sent to this number on WhatsApp. Signed in as " + (u ? u.email : "") + "." })),
+    h("div", { class: "field" }, h("label", { for: "oRef", text: "Mobile money transaction ID" }), fRef),
+    h("label", { class: "check", for: "oPaid" }, fPaid, h("span", { text: "I confirm that I have paid " + money(amount) + " to the number above." })),
+    err, go, h("button", { class: "ghost", type: "button", text: "Back", onclick: () => { S.step = "detail"; renderSheet(); } }));
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); if (sending) return;
+    const name = fName.value.replace(/\s+/g, " ").trim(), wa = fWa.value.trim(), ref = fRef.value.trim();
+    if (name.length < 2) { err.textContent = "Enter your full name."; return; }
+    if (!/^[+]?[0-9][0-9 ()-]{6,18}$/.test(wa)) { err.textContent = "Enter a WhatsApp number, for example +256 7XX XXX XXX."; return; }
+    if (ref.length < 3) { err.textContent = "Enter the transaction ID from your payment message."; return; }
+    if (!fPaid.checked) { err.textContent = "Tick the box to confirm that you have paid."; return; }
+    sending = true; go.disabled = true; go.textContent = "Sending..."; err.textContent = "";
+    const id = "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    try {
+      await Promise.race([setDoc(doc(db, "orders", id), { listing: e.id, listingTitle: e.title.slice(0, 80), staff: e.staff, buyer: u.email.toLowerCase(), name, whatsapp: wa, type: S.type, amount, ref, paid: true, status: "new", createdAt: serverTimestamp() }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 15000))]);
+      S.wa = wa; S.step = "done"; renderSheet();
+    } catch (er) { err.textContent = er && er.code === "permission-denied" ? "The request was refused. The event may no longer be on sale." : "Could not send. Check your connection and try again."; go.disabled = false; go.textContent = "Send my ticket request"; }
+    sending = false;
+  });
+  showSheet(closeBtn(), h("div", { style: "padding-top:56px;display:flex;flex-direction:column;gap:14px" }, h("h2", { text: e.title }), h("div", { class: "hint", text: whenText(e) }), form));
+}
+function showDone(e) {
+  showSheet(closeBtn(), h("div", { class: "done" }, h("div", { class: "tick", text: "✓", "aria-hidden": "true" }), h("h2", { text: "Request sent" }),
+    h("p", { class: "desc", text: "You will get your ticket on your WhatsApp number " + S.wa + " once the organiser confirms your payment." }),
+    h("p", { class: "desc", text: "You can follow it under My tickets." }),
+    h("button", { class: "gold block", type: "button", text: "See my tickets", onclick: openMine }), h("button", { class: "ghost", type: "button", text: "Back to events", onclick: closeSheet })));
+}
+
+/* ---------- my tickets ---------- */
+function openMine() {
+  S.step = "mine"; S.sel = null;
+  const L = [...S.orders].sort((a, b) => b.at - a.at);
+  const lab = { new: "Waiting for the organiser", issued: "Ticket sent to your WhatsApp", rejected: "Not approved" };
+  showSheet(closeBtn(), h("div", { style: "padding-top:56px;display:flex;flex-direction:column;gap:14px" }, h("h2", { text: "My tickets" }),
+    L.length ? h("ul", { class: "orders" }, L.map((o) => h("li", null, h("strong", { text: o.listingTitle }), h("span", { class: "hint", text: o.type + " · " + money(o.amount) + " · " + fmtDate(o.at) }),
+      h("span", { class: "st " + o.status, text: lab[o.status] || o.status }),
+      o.status === "issued" && o.code ? h("div", null, h("span", { class: "hint", text: "Your personal number" }), h("div", { class: "code", text: o.code })) : null,
+      o.status === "rejected" ? h("span", { class: "hint", text: "Contact the organiser if you believe you paid." }) : null)))
+      : h("div", { class: "empty", text: "You have not asked for any tickets yet." })));
+}
+$("#btnMine").addEventListener("click", openMine);
+
+/* ---------- account ---------- */
+$("#btnIn").addEventListener("click", doSignIn);
+$("#btnAcct").addEventListener("click", () => {
+  const u = S.user; if (!u) return;
+  showSheet(closeBtn(), h("div", { style: "padding-top:56px;display:flex;flex-direction:column;gap:14px" }, h("h2", { text: "Your account" }), h("p", { class: "desc", text: "Signed in as " + u.email }),
+    h("button", { class: "ghost", type: "button", text: "My tickets", onclick: openMine }),
+    h("button", { class: "ghost", type: "button", text: "Sign out", onclick: async () => { await signOut(getAuth(app)); closeSheet(); } })));
+});
+
+if (configured) {
+  const auth = getAuth(app);
+  onAuthStateChanged(auth, (u) => {
+    S.user = u && u.email ? u : null;
+    $("#btnIn").hidden = !!S.user; $("#btnMine").hidden = !S.user; $("#btnAcct").hidden = !S.user;
+    if (S.user) { const a = $("#btnAcct"); a.replaceChildren(S.user.photoURL ? h("img", { src: S.user.photoURL, alt: "", referrerpolicy: "no-referrer" }) : initials(S.user.displayName || S.user.email)); }
+    if (S.unsubO) { S.unsubO(); S.unsubO = null; } S.orders = [];
+    if (S.user) {
+      S.unsubO = onSnapshot(query(collection(db, "orders"), where("buyer", "==", S.user.email.toLowerCase())), (snap) => {
+        S.orders = snap.docs.map((d) => { const v = d.data(); return { id: d.id, listingTitle: String(v.listingTitle || "Event"), type: String(v.type || ""), amount: Number(v.amount) || 0, status: String(v.status || "new"), code: String(v.code || ""), at: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : new Date() }; });
+        if (S.step === "mine" && !$("#ov").hidden) openMine();
+      }, () => {});
+    }
+    // Signed in while choosing a ticket: carry on to the order form.
+    if (S.user && S.sel && S.step === "signin" && !$("#ov").hidden) { S.step = "order"; renderSheet(); }
+  });
+  onSnapshot(query(collection(db, "listings"), where("status", "==", "live")), (snap) => {
+    S.list = snap.docs.map((d) => { const v = d.data(); return { id: d.id, staff: String(v.staff || ""), staffName: String(v.staffName || ""), title: String(v.title || "Event"), kind: KINDS[v.kind] ? v.kind : "other", date: String(v.date || ""), time: String(v.time || ""), location: String(v.location || ""), desc: String(v.desc || ""),
+      pOrd: Number(v.pOrd) || 0, pVip: Number(v.pVip) || 0, pVvip: Number(v.pVvip) || 0, payNumber: String(v.payNumber || ""), payName: String(v.payName || ""), poster: String(v.poster || "") }; });
+    S.ready = true; renderList();
+  }, () => { S.ready = true; S.list = []; renderList(); });
+}
+renderList();
+</script>
+</body>
+</html>

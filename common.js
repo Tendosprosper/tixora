@@ -11,7 +11,13 @@ export const app = configured ? initializeApp(firebaseConfig) : null;
 // Keep a copy of the data on the device, so repeat visits show the last data straight away and update in the background.
 function openDb() {
   if (!app) return null;
-  try { return initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+  // Only the admin and staff pages keep a copy on the device. The public landing page does not, so a phone that blocks local storage cannot stall it.
+  // Long polling is chosen automatically when the phone or network blocks the normal connection.
+  const keep = /(admin|staff)(\.html)?\/?$/.test(location.pathname);
+  let slow = false; try { slow = localStorage.getItem("tx_slow") === "1"; } catch (e) {}
+  // The admin can choose the slower, steadier connection from the health check when the normal one keeps stalling.
+  const auto = slow ? { experimentalForceLongPolling: true } : { experimentalAutoDetectLongPolling: true };
+  try { return initializeFirestore(app, keep ? { ...auto, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) } : auto); }
   catch (e) { return getFirestore(app); }
 }
 export const db = openDb();
@@ -66,7 +72,7 @@ export function cleanProfile(d) {
   d = d || {};
   const num = (v) => { v = Number(v); return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; };
   return { email: str(d.email, 120), active: d.active !== false, name: str(d.name, 60), phone: str(d.phone, 24), title: str(d.title, 80), date: str(d.date, 10), location: str(d.location, 120), quote: str(d.quote, 200), max: num(d.max), made: num(d.made), supportNumber: str(d.supportNumber, 24), fee: str(d.fee, 30),
-    until: str(d.until, 10), design: dsg(d.design, ""), c1: hx(d.c1, ""), c2: hx(d.c2, ""), bg: String(d.bg || "").slice(0, 400000), cbg: String(d.cbg || "").length <= 400000 ? String(d.cbg || "") : "", lay: str(d.lay, 1500), seeAll: d.seeAll === true, untilMs: d.untilTs && d.untilTs.toDate ? d.untilTs.toDate().getTime() : 0 };
+    until: str(d.until, 10), design: dsg(d.design, ""), c1: hx(d.c1, ""), c2: hx(d.c2, ""), seen: str(d.seen, 30), bg: String(d.bg || "").slice(0, 400000), cbg: String(d.cbg || "").length <= 400000 ? String(d.cbg || "") : "", lay: str(d.lay, 1500), seeAll: d.seeAll === true, untilMs: d.untilTs && d.untilTs.toDate ? d.untilTs.toDate().getTime() : 0 };
 }
 /** true when the admin switch is on and the access-until date has not passed */
 export const isOn = (p) => !!p && p.active && !(p.untilMs && Date.now() >= p.untilMs);
@@ -79,7 +85,7 @@ export const plain = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, 
 /* ---------- ticket image ---------- */
 const W = 1600, H = 720, STUB = 440;
 /** Changes with every release. The admin Health check compares it with the file on the server to spot a stale cached copy. */
-export const BUILD = "2026-12-25-a";
+export const BUILD = "2026-12-27-a";
 /** The contact email is a setting (settings/event.email) that the admin types in once. It is printed small at the bottom of every ticket. */
 const BASE = new URL(".", import.meta.url).href;
 /** The Tixora logo is stored inside this file, so it shows even if the brand folder is missing. */
@@ -507,11 +513,14 @@ export function downloadText(filename, text, type) {
   const b = new Blob([type === "text/csv" ? "\ufeff" + text : text], { type: (type || "text/plain") + ";charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-export function waShareUrl(t, cfg) {
+/** Turns a typed phone number into digits for wa.me. A leading 0 is read as Uganda (+256). */
+export function waDigits(n) { let d = String(n || "").replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); else if (d.startsWith("0")) d = "256" + d.slice(1); return d; }
+export const money = (n) => "UGX " + (Math.round(Number(n) || 0)).toLocaleString("en-US");
+export function waShareUrl(t, cfg, phone) {
   const lines = ["Hello " + t.name + ", your ticket for " + (cfg.title || "the event") + " is ready.", "Your personal number: " + t.code];
   if (cfg.date) lines.push("Date: " + fmtDay(cfg.date)); if (cfg.location) lines.push("Location: " + cfg.location);
   lines.push("Show this number at the gate.");
-  return "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
+  return "https://wa.me/" + (phone ? waDigits(phone) : "") + "?text=" + encodeURIComponent(lines.join("\n"));
 }
 export const PAGE = 100;
 
@@ -636,6 +645,51 @@ export function layoutEditor(host, st, opts) {
   });
   sync(); draw();
   return { refresh: draw };
+}
+
+/* ---------- welcome animation ---------- */
+/** First word of the best available name, with a capital letter. */
+export function niceName(...c) {
+  for (const v of c) { const t = String(v || "").trim(); if (!t) continue; const w = t.includes("@") ? t.split("@")[0].replace(/[._\d-]+/g, " ").trim().split(" ")[0] : t.slice(0, 24); if (w) return w.charAt(0).toUpperCase() + w.slice(1); }
+  return "friend";
+}
+const WCSS = `.txw{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 36%,#17606c 0%,#0A2A30 72%);opacity:0;animation:txw-in .35s ease forwards;cursor:pointer;overflow:hidden}
+.txw.out{animation:txw-out .45s ease forwards}
+.txw-logo{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.txw-logo img{width:108px;height:auto;border-radius:22px;animation:txw-pop .85s cubic-bezier(.2,1.4,.3,1) .15s both}
+.txw-ring{position:absolute;inset:6px;border-radius:50%;border:3px solid #FF7A45;opacity:0;animation:txw-ring 1.5s ease-out .3s 2}
+.txw-s{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;background:#FFC857;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:txw-burst 1.4s ease-out var(--t) both}
+.txw-k{font:700 .85rem/1 system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#FF9B73;opacity:0;animation:txw-up .6s ease .6s both}
+.txw-n{font:800 clamp(2rem,9vw,3.5rem)/1.1 "Bricolage Grotesque",system-ui,sans-serif;display:flex;flex-wrap:wrap;justify-content:center;max-width:100%}
+.txw-l{display:inline-block;opacity:0;transform:translateY(26px) rotate(4deg);animation:txw-letter .55s cubic-bezier(.2,1.2,.3,1) calc(.8s + var(--i) * 55ms) both}
+.txw-sub{opacity:0;color:#C9DEE0;font:500 1.05rem/1.4 system-ui,sans-serif;animation:txw-up .6s ease 1.5s both}
+.txw-skip{margin-top:10px;opacity:0;font:600 .85rem system-ui,sans-serif;color:#9FC0C4;animation:txw-up .5s ease 2s both}
+@keyframes txw-in{to{opacity:1}}@keyframes txw-out{from{opacity:1}to{opacity:0;visibility:hidden}}
+@keyframes txw-pop{0%{transform:scale(.2) rotate(-18deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes txw-ring{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes txw-burst{0%{opacity:0;transform:rotate(var(--a)) translateX(10px) scale(.3)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(1.1)}}
+@keyframes txw-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes txw-letter{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.txw *,.txw{animation-duration:.01s!important;animation-delay:0s!important}}`;
+/**
+ * Full-screen greeting. o = {name, back, key}. Shows once per browser session for each key.
+ * Tap, press Escape or wait and it closes by itself.
+ */
+export function welcome(o) {
+  try { const k = "tx_w_" + (o.key || o.name); if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch (e) {}
+  if (!document.getElementById("txw-css")) { const st = document.createElement("style"); st.id = "txw-css"; st.textContent = WCSS; document.head.append(st); }
+  const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches), name = String(o.name || "friend");
+  const sparks = []; for (let i = 0; i < 18; i++) sparks.push(h("i", { class: "txw-s", style: "--a:" + Math.round(i * 20 + (i % 2) * 7) + "deg;--d:" + (84 + (i % 3) * 26) + "px;--t:" + (380 + i * 28) + "ms" }));
+  const ov = h("div", { class: "txw", role: "status", "aria-live": "polite", tabindex: "-1" },
+    h("div", { class: "txw-logo" }, h("span", { class: "txw-ring" }), ...sparks, h("img", { src: TIXORA_MARK, alt: "" })),
+    h("div", { class: "txw-k", text: o.back ? "Welcome back" : "Welcome" }),
+    h("div", { class: "txw-n", "aria-label": name }, ...[...name].map((c, i) => h("span", { class: "txw-l", "aria-hidden": "true", style: "--i:" + i, text: c === " " ? "\u00A0" : c }))),
+    h("div", { class: "txw-sub", text: o.admin ? "Tixora is ready for you." : o.back ? "Good to see you again." : "Your Tixora account is ready." }),
+    h("div", { class: "txw-skip", text: "Tap anywhere to continue" }));
+  let gone = false; const close = () => { if (gone) return; gone = true; document.removeEventListener("keydown", esc); ov.classList.add("out"); setTimeout(() => ov.remove(), 500); };
+  const esc = (e) => { if (e.key === "Escape" || e.key === "Enter") close(); };
+  ov.addEventListener("click", close); document.addEventListener("keydown", esc); document.body.append(ov);
+  setTimeout(close, reduce ? 1600 : Math.min(5600, 3300 + name.length * 55));
 }
 
 export const LOGO_SVG = '<img class="logo" src="' + TIXORA_MARK + '" alt="Tixora" width="60" height="40">';

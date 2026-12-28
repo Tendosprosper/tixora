@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest-staff.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEc0lEQVR4XsWXf2hVZRjHP+85597du+2uzc2ZPzBHm5Spi6CYEjHRmimLtrAcldDWFqYmRKMfaMvAShoZig0jCDFB/7BJghgR2AKd/ZBltkXhb6dNnVPvbvfHuee88Z7b1j33bhKWu1843Hufc97n+T7f93me9x7BCJBSypHs/xVCCJHqw2W4VYHTgiYR0YZujlVwheRYDoGxDJ6a8LACmYLIRPbJyLgCGSdgJMsRjkR5bXMb7Qc6iITD2Pa/Gwe2lE4/j9DmaJrA5/dTU/kQ761ajt+X5doCVw2seLeVHV9+jYybo9ake0YJJJIsj4e4ZWHb9qjrNI+Xp6vms+X1V0YnMH7eQsx4nLhlpwRKQBMCTUvsmvpUv8PRKPfcWUJf/wBXrl3DMIy0tQllJIZucPnAfhcB1xboQidOnPzcXJSmuqY5iy0rkVnUNIlEo44tGAop0VG+1eAeUkZpomzJu6fuKZuh6WkKuQhEpU0gN4+ju7aRnxcgFA47ivizfGR5PbRu20HzB5vx+3282dTAnPKZNLSsd55RpDQBYTsRPPvv8lZVpOyWFFh6es27CKx57ln2fXuI5k1tmJEwTUtqmVs+i7UfbXUk/v3MObL9PkeRR+Y8QMXsmRQW3EY0ZjoZBi2YnSfwa5KuIBgCPBrYmk55SQm1CyrTz4XUQRSNxZjXtJLOjoN83PoODTXVTFtcw5kfu6C4mMKiQoKDg+i6zh2TJnL87DnunV7K8b4rrCoK8kapgVdAe5+kvkc6wStm3M3eTe/j9XjSCLg0UcGzvF5amurRiwqdbJW0s0tLeevttTy5qIr+votMmzyJl5+p4/bCcQjLImILZuRCS4nAC8QtqJkseHyCTtDWeGnpE05w5T8Vri0YguqC5LY6feEPVtYtoeWFBgYGrrJ+9YuUTy/jvqXLVDs4rXizcCmgso+ZJlt27UbY/7SiZdvUrm7mh+5f2df2IWVTp1D5/HJ+OXESj9eLT0i6Q7DupETlaOjQ3ivZ02cR0Gw27dzt+FX+U+EisPGzncxvXMXh7h6wLDXanOcD2dn8eeky+w92Yug6PSdO0Xn0GAWBgDN8VP6q6hWB+w9LKr6zqTsmMW3QbIvO7h7Hr/KfClcRjn+4mmg4gqFBzLSYOnECxeMKOPTTzzz64Fz2bNzgkFg4t4JPPv+CxnXrycnO4a6SqU6XXAteJyb0Udswy+/j0ld7Rz8NdctGExLLlhiGzqnzF/jm+yNOtW9d8yodR7pY1LiCDZ9up76mmmWPLSYcGhyejqr//Rrk6GruJS4FZVd+lf8bKlBUuZC4FXcmnJpeatwqifMDAfJyc+i9eAlTVbIQTJlQ7NxXbTirrJS+/is3NYpdNfBU1QLQPYl9lRJL1QFweeAqv506jWmaaIaB0DRO9p7n+Nlep73U9+uh0DBhtTb5cg4p3ZPwnwJXDdzoOFbzIPkkHDp6le1/O44zgYz/I8o8gZFel8YKKnbmFVDZZkKFoZjDCowlieRYaa/LCrfqbWmkJP8CyysXhu18dPoAAAAASUVORK5CYII=">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tixora">
@@ -412,7 +412,7 @@ const money = (n) => "UGX " + Math.round(Number(n) || 0).toLocaleString("en-US")
 function watchRequests() {
   if (!S.user || !me() || S.unsubOrd || S.unsubLst) return;
   S.unsubOrd = onSnapshot(query(collection(db, "orders"), where("staff", "==", me())), (snap) => {
-    S.orders = snap.docs.map((d) => { const v = d.data(); return { id: d.id, listing: String(v.listing || ""), title: String(v.listingTitle || "Event"), buyer: String(v.buyer || ""), name: String(v.name || ""), wa: String(v.whatsapp || ""), type: String(v.type || "Ordinary"), amount: Number(v.amount) || 0, ref: String(v.ref || ""), status: String(v.status || "new"), code: String(v.code || ""), at: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : new Date() }; });
+    S.orders = snap.docs.map((d) => { const v = d.data(); return { id: d.id, listing: String(v.listing || ""), title: String(v.listingTitle || "Event"), buyer: String(v.buyer || ""), name: String(v.name || ""), wa: String(v.whatsapp || ""), type: String(v.type || "Ordinary"), amount: Number(v.amount) || 0, hub: String(v.hubUser || ""), paid: v.paid === true, ref: String(v.ref || ""), status: String(v.status || "new"), code: String(v.code || ""), at: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : new Date() }; });
     renderOrders(); },
     () => { S.orders = []; renderOrders(); });
   S.unsubLst = onSnapshot(query(collection(db, "listings"), where("staff", "==", me())), (snap) => {
@@ -439,7 +439,7 @@ function renderOrders() {
     ul.append(h("li", { class: "row", style: "flex-wrap:wrap;align-items:flex-start" },
       h("div", { class: "who", style: "flex:1 1 100%" }, h("strong", { text: o.name + "  ·  " + o.type + "  ·  " + money(o.amount), style: "white-space:normal" }),
         h("small", { text: o.title + "  ·  " + fmtDate(o.at), style: "white-space:normal" }),
-        h("small", { text: "Payment ID: " + o.ref + "  ·  WhatsApp " + o.wa, style: "white-space:normal;overflow-wrap:anywhere" }),
+        h("small", { text: (o.ref === "BOOKED" ? "Booked on Tixora Hub" + (o.hub ? " as @" + o.hub : "") + "  ·  deposit not confirmed yet" : "Payment ID: " + o.ref) + "  ·  WhatsApp " + o.wa, style: "white-space:normal;overflow-wrap:anywhere" }),
         h("small", { text: o.buyer, style: "white-space:normal;overflow-wrap:anywhere" })), acts));
   });
 }

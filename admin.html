@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest-admin.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEc0lEQVR4XsWXf2hVZRjHP+85597du+2uzc2ZPzBHm5Spi6CYEjHRmimLtrAcldDWFqYmRKMfaMvAShoZig0jCDFB/7BJghgR2AKd/ZBltkXhb6dNnVPvbvfHuee88Z7b1j33bhKWu1843Hufc97n+T7f93me9x7BCJBSypHs/xVCCJHqw2W4VYHTgiYR0YZujlVwheRYDoGxDJ6a8LACmYLIRPbJyLgCGSdgJMsRjkR5bXMb7Qc6iITD2Pa/Gwe2lE4/j9DmaJrA5/dTU/kQ761ajt+X5doCVw2seLeVHV9+jYybo9ake0YJJJIsj4e4ZWHb9qjrNI+Xp6vms+X1V0YnMH7eQsx4nLhlpwRKQBMCTUvsmvpUv8PRKPfcWUJf/wBXrl3DMIy0tQllJIZucPnAfhcB1xboQidOnPzcXJSmuqY5iy0rkVnUNIlEo44tGAop0VG+1eAeUkZpomzJu6fuKZuh6WkKuQhEpU0gN4+ju7aRnxcgFA47ivizfGR5PbRu20HzB5vx+3282dTAnPKZNLSsd55RpDQBYTsRPPvv8lZVpOyWFFh6es27CKx57ln2fXuI5k1tmJEwTUtqmVs+i7UfbXUk/v3MObL9PkeRR+Y8QMXsmRQW3EY0ZjoZBi2YnSfwa5KuIBgCPBrYmk55SQm1CyrTz4XUQRSNxZjXtJLOjoN83PoODTXVTFtcw5kfu6C4mMKiQoKDg+i6zh2TJnL87DnunV7K8b4rrCoK8kapgVdAe5+kvkc6wStm3M3eTe/j9XjSCLg0UcGzvF5amurRiwqdbJW0s0tLeevttTy5qIr+votMmzyJl5+p4/bCcQjLImILZuRCS4nAC8QtqJkseHyCTtDWeGnpE05w5T8Vri0YguqC5LY6feEPVtYtoeWFBgYGrrJ+9YuUTy/jvqXLVDs4rXizcCmgso+ZJlt27UbY/7SiZdvUrm7mh+5f2df2IWVTp1D5/HJ+OXESj9eLT0i6Q7DupETlaOjQ3ivZ02cR0Gw27dzt+FX+U+EisPGzncxvXMXh7h6wLDXanOcD2dn8eeky+w92Yug6PSdO0Xn0GAWBgDN8VP6q6hWB+w9LKr6zqTsmMW3QbIvO7h7Hr/KfClcRjn+4mmg4gqFBzLSYOnECxeMKOPTTzzz64Fz2bNzgkFg4t4JPPv+CxnXrycnO4a6SqU6XXAteJyb0Udswy+/j0ld7Rz8NdctGExLLlhiGzqnzF/jm+yNOtW9d8yodR7pY1LiCDZ9up76mmmWPLSYcGhyejqr//Rrk6GruJS4FZVd+lf8bKlBUuZC4FXcmnJpeatwqifMDAfJyc+i9eAlTVbIQTJlQ7NxXbTirrJS+/is3NYpdNfBU1QLQPYl9lRJL1QFweeAqv506jWmaaIaB0DRO9p7n+Nlep73U9+uh0DBhtTb5cg4p3ZPwnwJXDdzoOFbzIPkkHDp6le1/O44zgYz/I8o8gZFel8YKKnbmFVDZZkKFoZjDCowlieRYaa/LCrfqbWmkJP8CyysXhu18dPoAAAAASUVORK5CYII=">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tixora">
@@ -51,6 +51,7 @@
       <button type="button" data-t="staff" aria-pressed="false">Staff</button>
       <button type="button" data-t="details" aria-pressed="false">Events</button>
       <button type="button" data-t="lst" aria-pressed="false">Events page</button>
+      <button type="button" data-t="people" aria-pressed="false">People</button>
       <button type="button" data-t="links" aria-pressed="false">Links</button>
     </nav>
 
@@ -235,6 +236,13 @@
     </section>
 
     <!-- Links -->
+    <section id="tPeople" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Hub people</h1><p>Everyone who has signed in to Tixora Hub. Give the blue tick to the accounts you trust. They get a congratulations message and their posts appear first.</p></div>
+      <section class="card"><div class="pad" style="display:flex;flex-direction:column;gap:10px">
+        <div class="hint" id="pplCount"></div>
+        <input class="search" id="pplQ" type="search" placeholder="Search by username, name or email" aria-label="Search people">
+      </div><ul class="list" id="pplList"></ul></section>
+    </section>
     <section id="tLinks" class="wrap" style="padding:0" hidden>
       <div class="page-h"><h1>Links</h1><p>All your links in one place. Copy them or open them from here.</p></div>
       <section class="card"><ul class="list" id="linkList"></ul></section>
@@ -307,6 +315,8 @@ function start() {
     if (!firstReq && snap.docChanges().some((c) => c.type === "added")) toast("New account request");
     firstReq = false; renderReqs();
   }, () => {}));
+  S.unsub.push(onSnapshot(collection(db, "users"), (snap) => { S.hu = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderPeople(); }, () => {}));
+  S.unsub.push(onSnapshot(collection(db, "usersPrivate"), (snap) => { S.hp = new Map(snap.docs.map((d) => [d.id, d.data()])); renderPeople(); }, () => {}));
   S.unsub.push(onSnapshot(collection(db, "links"), (snap) => { S.links = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((l) => l.id !== "_health").sort((a, b) => String(a.addedAt || "").localeCompare(String(b.addedAt || ""))); renderLinks(); }, () => {}));
   S.unsub.push(onSnapshot(collection(db, "events"), (snap) => { S.events = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.archivedAt || "").localeCompare(String(a.archivedAt || ""))); renderSoon(); }, () => {}));
   S.unsub.push(onSnapshot(collection(db, "staff"), (snap) => { S.staff = snap.docs.map((d) => ({ ...cleanProfile(d.data()), email: d.id })).sort((a, b) => a.email.localeCompare(b.email)); renderSoon(); }, () => {}));
@@ -338,7 +348,7 @@ function render() {
   b.setAttribute("aria-label", on ? "Issuing is on for all staff. Tap to stop" : "Issuing is off for all staff. Tap to start");
   $("#swHint").textContent = on ? "Signed-in staff can make tickets. Tap to stop all of them." : "All staff are paused and see the subscribe message. Tap to start.";
   $("#shareUrl").value = new URL("./", location.href).href;
-  ["home", "reqs", "list", "entry", "staff", "details", "lst", "links"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
+  ["home", "reqs", "list", "entry", "staff", "details", "lst", "people", "links"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
   document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === S.tab)));
   renderCreators(); renderRecent(); renderList(); renderEntry(); renderStaff(); if (S.tab === "details") renderEventList();
 }
@@ -526,7 +536,7 @@ $("#fStaffEdit").addEventListener("submit", async (e) => {
 });
 
 /* ---------- health check ---------- */
-const HC_FILES = ["index.html", "events.html", "events.css", "admin.html", "staff.html", "common.js", "style.css", "landing.css", "sw.js", "manifest-admin.webmanifest", "manifest-staff.webmanifest", "firebase-config.js", "tixora-mark.png", "icon-192.png", "icon-512.png"];
+const HC_FILES = ["index.html", "events.html", "events.css", "admin.html", "staff.html", "common.js", "style.css", "landing.css", "sw.js", "manifest-admin.webmanifest", "manifest-staff.webmanifest", "firebase-config.js", "brand/tixora-mark.png", "icons/icon-192.png", "icons/icon-512.png"];
 async function healthCheck() {
   const out = $("#hcOut"), btn = $("#hcRun"); btn.disabled = true; btn.textContent = "Checking..."; out.replaceChildren();
   const rows = []; let summary = null;
@@ -720,6 +730,24 @@ $("#fLink").addEventListener("submit", async (e) => {
 
 /* ---------- events page listings ---------- */
 const money = (n) => "UGX " + Math.round(Number(n) || 0).toLocaleString("en-US");
+const BLUE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="vertical-align:-3px;margin-left:4px"><path fill="#1D9BF0" d="M12 1.6l2.5 1.8 3.1-.1 1 2.9 2.5 1.9-1 3 1 3-2.5 1.9-1 2.9-3.1-.1L12 22.4l-2.5-1.8-3.1.1-1-2.9-2.5-1.9 1-3-1-3 2.5-1.9 1-2.9 3.1.1z"/><path d="M7.9 12.2l2.8 2.8 5.4-5.6" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function renderPeople() {
+  const L = (S.hu || []), P = S.hp || new Map(), tb = document.querySelector('#tabs [data-t="people"]'); if (tb) tb.textContent = "People" + (L.length ? " (" + L.length + ")" : "");
+  const ul = $("#pplList"); if (!ul) return;
+  const t = String(($("#pplQ") || {}).value || "").trim().toLowerCase();
+  const rows = L.map((u) => ({ ...u, email: String((P.get(u.id) || {}).email || "") })).filter((u) => !t || (u.username || "").includes(t) || String(u.name || "").toLowerCase().includes(t) || u.email.includes(t))
+    .sort((a, b) => (b.verified ? 1 : 0) - (a.verified ? 1 : 0) || String(a.username || "~").localeCompare(String(b.username || "~")));
+  $("#pplCount").textContent = L.length + " signed in · " + L.filter((u) => u.verified).length + " verified";
+  ul.replaceChildren();
+  if (!rows.length) { ul.append(h("li", null, h("div", { class: "empty", text: L.length ? "No one matches that search." : "No one has signed in to the Hub yet." }))); return; }
+  rows.forEach((u) => {
+    const nm = h("strong", { style: "white-space:normal" }, (u.username ? "@" + u.username : "No username yet"), ""); if (u.verified) { const sp = h("span"); sp.innerHTML = BLUE; nm.append(sp); }
+    const btn = h("button", { class: "btn small" + (u.verified ? "" : " primary"), type: "button", text: u.verified ? "Remove tick" : "Verify" });
+    btn.addEventListener("click", async () => { btn.disabled = true; try { await updateDoc(doc(db, "users", u.id), u.verified ? { verified: false, verifiedSeen: true } : { verified: true, verifiedSeen: false }); toast(u.verified ? "Tick removed" : "Verified. They will see a congratulations message."); } catch (e) { toast("Could not update. Check your connection."); btn.disabled = false; } });
+    ul.append(h("li", { class: "row", style: "flex-wrap:wrap" }, h("div", { class: "who", style: "flex:1 1 200px" }, nm, h("small", { text: (u.name || "") + (u.email ? "  ·  " + u.email : ""), style: "white-space:normal;overflow-wrap:anywhere" })), btn));
+  });
+}
+document.addEventListener("input", (e) => { if (e.target && e.target.id === "pplQ") renderPeople(); });
 function renderListings() {
   const wait = S.lst.filter((l) => l.status === "pending"), tb = document.querySelector('#tabs [data-t="lst"]'); if (tb) tb.textContent = "Events page" + (wait.length ? " (" + wait.length + ")" : "");
   $("#evUrl").value = new URL("events.html", location.href).href;

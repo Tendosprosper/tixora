@@ -38,6 +38,7 @@
       <h2>Admin sign in</h2>
       <p class="hint" style="margin:0;font-size:1rem">Sign in with the Google account you set as admin. Only that account can see tickets or switch issuing on and off.</p>
       <button class="btn primary" id="btnIn" type="button">Sign in with Google</button>
+      <a class="btn" href="index.html">About Tixora</a>
     </div>
   </section>
 
@@ -49,6 +50,7 @@
       <button type="button" data-t="entry" aria-pressed="false">Entry</button>
       <button type="button" data-t="staff" aria-pressed="false">Staff</button>
       <button type="button" data-t="details" aria-pressed="false">Events</button>
+      <button type="button" data-t="lst" aria-pressed="false">Events page</button>
       <button type="button" data-t="links" aria-pressed="false">Links</button>
     </nav>
 
@@ -223,6 +225,15 @@
       </div></section>
     </section>
 
+    <!-- Listings: events sent by staff for the public events page -->
+    <section id="tLst" class="wrap" style="padding:0" hidden>
+      <div class="page-h"><h1>Events page</h1><p>Events that staff sent to be advertised. Accept the ones you want on the public events page. Buyers' ticket requests go to the staff member who sent the event.</p></div>
+      <div class="notice warm" id="lstLink" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1 1 200px">Public page for buyers:</span><input class="search" id="evUrl" readonly style="flex:2 1 240px"><button class="btn small" id="evCopy" type="button">Copy link</button></div>
+      <section class="card"><div class="card-h"><h2>Waiting for you</h2></div><ul class="list" id="lstWait"></ul></section>
+      <section class="card"><div class="card-h"><h2>On the events page</h2></div><ul class="list" id="lstLive"></ul></section>
+      <section class="card"><div class="card-h"><h2>Not on the page</h2></div><ul class="list" id="lstOther"></ul></section>
+    </section>
+
     <!-- Links -->
     <section id="tLinks" class="wrap" style="padding:0" hidden>
       <div class="page-h"><h1>Links</h1><p>All your links in one place. Copy them or open them from here.</p></div>
@@ -249,11 +260,11 @@
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { designPicker, layoutEditor, catTag, BUILD, DESIGNS, parseLayout, getDoc, getDocs, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, DEFAULTS, cleanSettings, cleanProfile, effCfg, isOn, expired, csvCell, downloadText, waShareUrl, PAGE, writeBatch, shareTicketImage, setupInstall, readImage, $, h, fmtDate, fmtTime, initials, plain, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
+import { designPicker, layoutEditor, catTag, welcome, BUILD, DESIGNS, parseLayout, getDoc, getDocs, configured, app, db, doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, DEFAULTS, cleanSettings, cleanProfile, effCfg, isOn, expired, csvCell, downloadText, waShareUrl, PAGE, writeBatch, shareTicketImage, setupInstall, readImage, $, h, fmtDate, fmtTime, initials, plain, renderTicket, downloadTicket, LOGO_SVG, TENDO_SVG, setupNotice, toast } from "./common.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 $("#logo").innerHTML = LOGO_SVG; setupInstall();
-const S = { tickets: [], retired: new Set(), cfg: { ...DEFAULTS }, tab: "home", filter: "all", q: { list: "", entry: "" }, confirm: "", pending: new Set(), unsub: [], by: "all", staff: [], confirmStaff: "", confirmEv: "", editStaff: "", all: [], raw: [], reqs: [], links: [], pendingSeBg: "", events: [], evSel: "", lim: { list: PAGE, entry: PAGE }, confirmNew: false };
+const S = { lst: [], ords: [], confirmL: "", tickets: [], retired: new Set(), cfg: { ...DEFAULTS }, tab: "home", filter: "all", q: { list: "", entry: "" }, confirm: "", pending: new Set(), unsub: [], by: "all", staff: [], confirmStaff: "", confirmEv: "", editStaff: "", all: [], raw: [], reqs: [], links: [], pendingSeBg: "", events: [], evSel: "", lim: { list: PAGE, entry: PAGE }, confirmNew: false };
 const msg = (t, warm) => { const m = $("#msg"); m.hidden = !t; m.className = "notice" + (warm ? " warm" : ""); m.textContent = t || ""; };
 const issued = (v) => (v && v.toDate ? v.toDate() : v ? new Date(v) : new Date());
 
@@ -278,12 +289,19 @@ function start() {
       if (v.removed === true) ret.add(d.id);
       else { if (!v.ev) legacy.push(d.id); live.push({ code: d.id, name: String(v.name || "Unnamed"), issuedAt: issued(v.issuedAt), entered: v.entered === true, enteredAt: v.enteredAt || "", enteredBy: String(v.enteredBy || ""), by: String(v.by || ""), ev: String(v.ev || "main"), cat: String(v.cat || "") }); } });
     S.all = live; S.raw = raw; S.retired = ret; S.ready = true; applyView(); $("#app").hidden = false; msg(""); renderSoon(); backfill(legacy);
+    if (!S.welcomed) { S.welcomed = true; welcome({ name: "Mr TENDO", back: true, admin: true, key: "admin" }); }
   }, (e) => {
     denied = true; $("#app").hidden = true;
     msg(e && e.code === "permission-denied" ? "This Google account is not the admin. Sign out and use the admin account, and check the email in firestore.rules." : "Could not load tickets. Check your connection.");
   }));
   S.unsub.push(onSnapshot(doc(db, "settings", "event"), (s) => { S.cfg = cleanSettings(s.exists() ? s.data() : {}); applyView(); $("#app").hidden = false; renderSoon(); }, () => {}));
   let firstReq = true;
+  S.unsub.push(onSnapshot(collection(db, "listings"), (snap) => {
+    S.lst = snap.docs.map((d) => { const v = d.data(); return { id: d.id, staff: String(v.staff || ""), staffName: String(v.staffName || ""), title: String(v.title || "Event"), kind: String(v.kind || ""), date: String(v.date || ""), location: String(v.location || ""), status: String(v.status || "pending"), pOrd: Number(v.pOrd) || 0, pVip: Number(v.pVip) || 0, pVvip: Number(v.pVvip) || 0, payNumber: String(v.payNumber || ""), poster: String(v.poster || "") }; });
+    renderListings(); }, () => {}));
+  S.unsub.push(onSnapshot(collection(db, "orders"), (snap) => {
+    S.ords = snap.docs.map((d) => { const v = d.data(); return { id: d.id, listing: String(v.listing || ""), status: String(v.status || "new") }; });
+    renderListings(); }, () => {}));
   S.unsub.push(onSnapshot(collection(db, "requests"), (snap) => {
     S.reqs = snap.docs.map((d) => { const v = d.data(); return { id: d.id, name: String(v.name || ""), phone: String(v.phone || ""), email: String(v.email || d.id), note: String(v.note || ""), at: issued(v.createdAt) }; }).sort((a, b) => b.at - a.at);
     if (!firstReq && snap.docChanges().some((c) => c.type === "added")) toast("New account request");
@@ -320,7 +338,7 @@ function render() {
   b.setAttribute("aria-label", on ? "Issuing is on for all staff. Tap to stop" : "Issuing is off for all staff. Tap to start");
   $("#swHint").textContent = on ? "Signed-in staff can make tickets. Tap to stop all of them." : "All staff are paused and see the subscribe message. Tap to start.";
   $("#shareUrl").value = new URL("./", location.href).href;
-  ["home", "reqs", "list", "entry", "staff", "details", "links"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
+  ["home", "reqs", "list", "entry", "staff", "details", "lst", "links"].forEach((t) => { $("#t" + t[0].toUpperCase() + t.slice(1)).hidden = S.tab !== t; });
   document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === S.tab)));
   renderCreators(); renderRecent(); renderList(); renderEntry(); renderStaff(); if (S.tab === "details") renderEventList();
 }
@@ -508,16 +526,31 @@ $("#fStaffEdit").addEventListener("submit", async (e) => {
 });
 
 /* ---------- health check ---------- */
-const HC_FILES = ["index.html", "admin.html", "staff.html", "common.js", "style.css", "landing.css", "sw.js", "manifest-admin.webmanifest", "manifest-staff.webmanifest", "firebase-config.js", "tixora-mark.png", "icon-192.png", "icon-512.png"];
+const HC_FILES = ["index.html", "events.html", "events.css", "admin.html", "staff.html", "common.js", "style.css", "landing.css", "sw.js", "manifest-admin.webmanifest", "manifest-staff.webmanifest", "firebase-config.js", "tixora-mark.png", "icon-192.png", "icon-512.png"];
 async function healthCheck() {
   const out = $("#hcOut"), btn = $("#hcRun"); btn.disabled = true; btn.textContent = "Checking..."; out.replaceChildren();
   const rows = []; let summary = null;
-  const render = () => out.replaceChildren(...(summary ? [h("div", { class: "hc-sum " + summary[0], text: summary[1] })] : []), h("ul", { class: "hc" }, rows.map((r) => h("li", { class: "hc-" + r.st }, h("span", { class: "hc-b", text: r.st === "ok" ? "OK" : r.st === "warn" ? "CHECK" : "FIX" }), h("div", null, h("strong", { text: r.name }), h("div", { class: "hint", text: r.msg }))))));
+  const closeHc = () => { out.replaceChildren(); btn.disabled = false; btn.textContent = "Run health check"; };
+  const closeRow = () => h("div", { class: "btns", style: "margin-top:12px" }, h("button", { class: "btn small", type: "button", text: "Close results", onclick: closeHc }));
+  const fixBtn = (r) => !r.fix ? null : h("button", { class: "btn small primary", type: "button", style: "margin-top:8px", text: r.fix.label, onclick: async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = "Fixing...";
+    try { const m = await r.fix.run(); if (m) toast(m); } catch (err) { toast("Could not fix it: " + why(err)); b.disabled = false; b.textContent = r.fix.label; return; }
+    healthCheck(); } });
+  const render = () => out.replaceChildren(...(summary ? [h("div", { class: "hc-sum " + summary[0], text: summary[1] }), closeRow()] : []), h("ul", { class: "hc" }, rows.map((r) => h("li", { class: "hc-" + r.st }, h("span", { class: "hc-b", text: r.st === "ok" ? "OK" : r.st === "warn" ? "CHECK" : "FIX" }), h("div", null, h("strong", { text: r.name }), h("div", { class: "hint", text: r.msg }), fixBtn(r))))), ...(summary ? [closeRow()] : []));
   const why = (e) => (e && e.code === "permission-denied" ? "the database refused it. Publish the newest firestore.rules in Firebase." : (e && e.message) || String(e));
-  const run = async (name, fn) => { try { const r = await fn(); rows.push({ st: r[0], name, msg: r[1] }); } catch (e) { rows.push({ st: "bad", name, msg: "This check failed: " + why(e) }); } render(); };
+  const run = async (name, fn) => { try { const r = await fn(); rows.push({ st: r[0], name, msg: r[1], fix: r[2] }); } catch (e) { rows.push({ st: "bad", name, msg: "This check failed: " + why(e) }); } render(); };
   await run("Signed in as the admin", async () => { const u = S.authUser; return u && u.email ? ["ok", "You are signed in as " + u.email + "."] : ["bad", "You are not signed in. Sign in again."]; });
-  await run("Database connection", async () => { const t0 = performance.now(), snap = await getDoc(doc(db, "settings", "event")), ms = Math.round(performance.now() - t0);
-    if (!snap.exists()) return ["warn", "Connected, but no event settings are saved yet. Open Events and save the details."]; return ms > 3500 ? ["warn", "Connected, but slow (" + ms + " ms). Check your internet."] : ["ok", "Connected. The settings answered in " + ms + " ms."]; });
+  let lastMs = 99999;
+  const restoreSettings = { label: "Restore the default settings", run: async () => { const s = await getDoc(doc(db, "settings", "event")); await setDoc(doc(db, "settings", "event"), cleanSettings(s.exists() ? s.data() : {}), { merge: true }); return "Settings restored. Fill in your details in Events."; } };
+  await run("Database connection", async () => { const t0 = performance.now(), snap = await getDoc(doc(db, "settings", "event")), ms = Math.round(performance.now() - t0); lastMs = ms;
+    const d = snap.exists() ? snap.data() : null;
+    if (!d) return ["warn", "Connected, but no event settings are saved yet.", restoreSettings];
+    if (typeof d.evId !== "string" || !d.evId || typeof d.title !== "string") return ["warn", "Connected, but the event settings are damaged or incomplete.", restoreSettings];
+    return ms > 3500 ? ["warn", "Connected, but slow (" + ms + " ms). Check your internet."] : ["ok", "Connected. The settings answered in " + ms + " ms."]; });
+  await run("Connection mode", async () => { let slow = false; try { slow = localStorage.getItem("tx_slow") === "1"; } catch (e) {}
+    const flip = (on) => ({ label: on ? "Use the slower, steadier connection" : "Go back to the normal connection", run: async () => { try { if (on) localStorage.setItem("tx_slow", "1"); else localStorage.removeItem("tx_slow"); } catch (e) {} setTimeout(() => location.reload(), 400); return "Reconnecting..."; } });
+    if (slow) return ["ok", "Using the slower, steadier connection. If everything works fine now, you can go back to normal.", flip(false)];
+    return lastMs > 3500 ? ["warn", "The connection is stalling or very slow. A steadier mode often helps on weak or blocked networks.", flip(true)] : ["ok", "Normal connection, working well."]; });
   await run("Event settings", async () => { const c = S.cfg, bad = [];
     if (!c.contact) bad.push("no host phone number"); if (!c.email) bad.push("no contact email (tickets will not show an email line)"); if (!c.supportNumber) bad.push("no WhatsApp number for the subscribe message");
     return bad.length ? ["warn", "Missing: " + bad.join(", ") + ". Add them in Events."] : ["ok", "Title, host number, contact email and subscribe details are all set. Issuing is " + (c.staffOpen ? "ON" : "OFF") + " for staff."]; });
@@ -529,8 +562,13 @@ async function healthCheck() {
     const base = st.length + " staff: " + on + " on, " + off + " switched off, " + ended + " ended. "; return notes.length ? ["warn", base + notes.join(". ") + "."] : ["ok", base + "No problems found."]; });
   await run("Tickets", async () => { const all = S.all || [], bad = [];
     const noTime = all.filter((t) => t.entered && !t.enteredAt).length; if (noTime) bad.push(noTime + " entered without a time");
-    S.staff.forEach((p) => { const n = all.filter((t) => t.by === p.email).length; if (n > p.made) bad.push((p.name || p.email) + " has " + n + " tickets but the counter says " + p.made); });
-    const nt = all.length + (all.length === 1 ? " ticket" : " tickets"); return bad.length ? ["warn", nt + ". " + bad.join(". ") + "."] : ["ok", nt + ", " + all.filter((t) => t.entered).length + " entered. Counters match."]; });
+    const drift = []; S.staff.forEach((p) => { const n = all.filter((t) => t.by === p.email).length; if (n > p.made) { drift.push([p.email, n]); bad.push((p.name || p.email) + " has " + n + " tickets but the counter says " + p.made); } });
+    const fixCount = drift.length ? { label: "Correct the counters", run: async () => { const b = writeBatch(db); drift.forEach(([em, n]) => b.set(doc(db, "staff", em), { made: n }, { merge: true })); await b.commit(); return "Counters corrected."; } } : undefined;
+    const nt = all.length + (all.length === 1 ? " ticket" : " tickets"); return bad.length ? ["warn", nt + ". " + bad.join(". ") + ".", fixCount] : ["ok", nt + ", " + all.filter((t) => t.entered).length + " entered. Counters match."]; });
+  await run("Tickets and events", async () => { const legacy = (S.raw || []).filter((r) => r.removed !== true && !r.ev).map((r) => r.id);
+    return legacy.length ? ["warn", legacy.length + " older " + (legacy.length === 1 ? "ticket has" : "tickets have") + " no event. They are shown under the main event until you attach them.", { label: "Attach them to the main event", run: async () => { for (let i = 0; i < legacy.length; i += 400) { const b = writeBatch(db); legacy.slice(i, i + 400).forEach((id) => b.update(doc(db, "tickets", id), { ev: "main" })); await b.commit(); } return "Done."; } }] : ["ok", "Every ticket belongs to an event."]; });
+  await run("Leftover test data", async () => { const g = await getDoc(doc(db, "links", "_health"));
+    return g.exists() ? ["warn", "A test record from an earlier health check was left behind.", { label: "Delete it", run: async () => { await deleteDoc(doc(db, "links", "_health")); return "Deleted."; } }] : ["ok", "No test data left behind."]; });
   await run("Ticket drawing", async () => { const fails = []; for (const d of DESIGNS) { try { const c = await renderTicket({ name: "Health Check", code: "K7M2Q", cat: "VVIP", issuedAt: new Date(), sample: true }, { ...S.cfg, design: d.id }, .1); if (!c || !c.width) fails.push(d.name); } catch (e) { fails.push(d.name); } }
     return fails.length ? ["bad", "These designs failed to draw: " + fails.join(", ") + ". Re-upload common.js."] : ["ok", "All " + DESIGNS.length + " designs drew correctly, with the VVIP tag."]; });
   await run("Saving to the database", async () => { const r = doc(db, "links", "_health"); await setDoc(r, { name: "Health check", url: "https://example.com", addedAt: new Date().toISOString() }); const back = await getDoc(r); await deleteDoc(r);
@@ -539,7 +577,7 @@ async function healthCheck() {
   await run("Site files", async () => { const miss = []; await Promise.all(HC_FILES.map(async (f) => { try { const r = await fetch(new URL(f, location.href), { method: "HEAD", cache: "no-store" }); if (!r.ok) miss.push(f); } catch (e) { miss.push(f); } }));
     if (!configured) miss.push("firebase-config.js settings"); return miss.length ? ["bad", "Not found on the site: " + miss.join(", ") + ". Upload them to GitHub, including the brand and icons folders."] : ["ok", "All " + HC_FILES.length + " site files are there."]; });
   await run("Newest files in use", async () => { const t = await (await fetch(new URL("common.js", location.href), { cache: "no-store" })).text(), m = /BUILD = "([^"]+)"/.exec(t);
-    if (!m) return ["warn", "Could not read the version of common.js on the site."]; return m[1] === BUILD ? ["ok", "This page is using the newest files (" + BUILD + ")."] : ["warn", "Your browser is showing an older copy (" + BUILD + ", the site has " + m[1] + "). Press Ctrl + Shift + R, or close and reopen the app."]; });
+    if (!m) return ["warn", "Could not read the version of common.js on the site."]; return m[1] === BUILD ? ["ok", "This page is using the newest files (" + BUILD + ")."] : ["warn", "Your browser is showing an older copy (" + BUILD + ", the site has " + m[1] + ").", { label: "Clear the saved copy and reload", run: async () => { try { const rg = (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) ? await navigator.serviceWorker.getRegistrations() : []; await Promise.all(rg.map((r) => r.unregister())); } catch (e) {} try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {} setTimeout(() => location.reload(), 400); return "Reloading with the newest files..."; } }]; });
   const bad = rows.filter((r) => r.st === "bad").length, warn = rows.filter((r) => r.st === "warn").length;
   summary = bad ? ["bad", bad + " thing" + (bad > 1 ? "s" : "") + " to fix" + (warn ? " and " + warn + " to check" : "") + "."] : warn ? ["warn", warn + " thing" + (warn > 1 ? "s" : "") + " to check. Nothing is broken."] : ["ok", "Everything is working."];
   render(); btn.disabled = false; btn.textContent = "Run health check again";
@@ -679,6 +717,39 @@ $("#fLink").addEventListener("submit", async (e) => {
 });
 
 /* ---------- account requests ---------- */
+
+/* ---------- events page listings ---------- */
+const money = (n) => "UGX " + Math.round(Number(n) || 0).toLocaleString("en-US");
+function renderListings() {
+  const wait = S.lst.filter((l) => l.status === "pending"), tb = document.querySelector('#tabs [data-t="lst"]'); if (tb) tb.textContent = "Events page" + (wait.length ? " (" + wait.length + ")" : "");
+  $("#evUrl").value = new URL("events.html", location.href).href;
+  const fill = (id, L, msg) => { const ul = $(id); ul.replaceChildren(); if (!L.length) { ul.append(h("li", null, h("div", { class: "empty", text: msg }))); return; } L.forEach((l) => ul.append(listRow(l))); };
+  fill("#lstWait", wait, "Nothing is waiting.");
+  fill("#lstLive", S.lst.filter((l) => l.status === "live"), "No events are on the page yet.");
+  fill("#lstOther", S.lst.filter((l) => l.status !== "pending" && l.status !== "live"), "Nothing here.");
+}
+function listRow(l) {
+  const n = S.ords.filter((o) => o.listing === l.id), sold = n.filter((o) => o.status === "issued").length, open = n.filter((o) => o.status === "new").length;
+  const prices = [["Ordinary", l.pOrd], ["VIP", l.pVip], ["VVIP", l.pVvip]].filter((p) => p[1] > 0).map((p) => p[0] + " " + money(p[1])).join("  ·  ");
+  const set = async (status, msg) => { try { await updateDoc(doc(db, "listings", l.id), { status }); toast(msg); } catch (e) { toast("Could not update. Check your connection."); } };
+  const btns = [];
+  if (l.status === "pending") btns.push(h("button", { class: "btn small primary", type: "button", text: "Put on events page", onclick: () => set("live", "Now live on the events page.") }), h("button", { class: "btn small", type: "button", text: "Not accepted", onclick: () => set("rejected", "Marked as not accepted.") }));
+  else if (l.status === "live") btns.push(h("button", { class: "btn small", type: "button", text: "Take down", onclick: () => set("ended", "Taken down from the events page.") }));
+  else btns.push(h("button", { class: "btn small primary", type: "button", text: "Put on events page", onclick: () => set("live", "Now live on the events page.") }));
+  btns.push(S.confirmL === l.id
+    ? h("span", { class: "btns" }, h("button", { class: "btn small danger", type: "button", text: "Yes, delete", onclick: async () => { S.confirmL = ""; try { await deleteDoc(doc(db, "listings", l.id)); toast("Deleted"); } catch (e) { toast("Could not delete."); } } }), h("button", { class: "btn small", type: "button", text: "Keep", onclick: () => { S.confirmL = ""; renderListings(); } }))
+    : h("button", { class: "btn small danger", type: "button", text: "Delete", "aria-label": "Delete " + l.title, onclick: () => { S.confirmL = l.id; renderListings(); } }));
+  return h("li", { class: "row", style: "flex-wrap:wrap;align-items:flex-start" },
+    l.poster ? h("img", { src: l.poster, alt: "Poster for " + l.title, style: "width:64px;height:80px;object-fit:cover;border-radius:10px;flex:none", loading: "lazy" }) : h("div", { class: "av", text: initials(l.title) }),
+    h("div", { class: "who", style: "flex:1 1 200px" }, h("strong", { text: l.title, style: "white-space:normal" }),
+      h("small", { text: (l.date ? fmtDate(l.date) + "  ·  " : "") + (l.location || "No location"), style: "white-space:normal" }),
+      h("small", { text: prices || "No prices", style: "white-space:normal" }),
+      h("small", { text: "By " + (l.staffName ? l.staffName + " · " : "") + l.staff + "  ·  Pay to " + l.payNumber, style: "white-space:normal;overflow-wrap:anywhere" }),
+      h("small", { text: sold + " sold  ·  " + open + " waiting", style: "white-space:normal" })),
+    h("div", { class: "btns", style: "flex:1 1 100%" }, btns));
+}
+$("#evCopy").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("#evUrl").value); toast("Link copied"); } catch (e) { $("#evUrl").select(); toast("Press Copy on your keyboard."); } });
+
 function renderReqs() {
   const ul = $("#reqList"); ul.replaceChildren(); $("#reqEmpty").hidden = S.reqs.length > 0; $("#reqCount").textContent = S.reqs.length;
   const tb = document.querySelector('#tabs [data-t="reqs"]'); if (tb) tb.textContent = "Requests" + (S.reqs.length ? " (" + S.reqs.length + ")" : "");

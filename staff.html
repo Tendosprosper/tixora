@@ -457,7 +457,7 @@ async function issueOrder(o) {
       const b = writeBatch(db);
       b.set(doc(db, "tickets", c), { name: o.name, issuedAt: serverTimestamp(), entered: false, enteredAt: "", by: me(), ev: S.cfg.evId, ...(cat ? { cat } : {}) });
       b.update(doc(db, "staff", me()), { made: (S.prof ? S.prof.made : 0) + 1 });
-      b.update(doc(db, "orders", o.id), { status: "issued", code: c, issuedAt: new Date().toISOString() });
+      b.update(doc(db, "orders", o.id), { status: "issued", code: c, issuedAt: new Date().toISOString(), tk: ticketLook(o) });
       await b.commit(); code = c;
     } catch (err) { used.add(c); if (!(err && err.code === "permission-denied")) break; }
   }
@@ -465,6 +465,8 @@ async function issueOrder(o) {
   if (!code) { toast("The ticket could not be issued. Check your connection, access and limit."); if (btn) { btn.disabled = false; btn.textContent = "Issue ticket"; } return; }
   await showTicket({ name: o.name, code, cat, issuedAt: new Date() }, true, o.wa, evOver(o));
 }
+/** The look of this staff member\'s tickets, saved with the order so the buyer\'s picture matches. */
+function ticketLook(o) { const c = { ...effCfg(S.cfg, S.prof), ...evOver(o) }, k = (v) => String(v || "").slice(0, 160); return { design: k(c.design), c1: k(c.c1), c2: k(c.c2), quote: k(c.quote), contact: k(c.contact), email: k(c.email) }; }
 /** The ticket shows the advertised event, not the staff member's default event. */
 function evOver(o) { const l = S.mine.find((x) => x.id === o.listing); return { title: o.title, ...(l && l.date ? { date: l.date } : {}), ...(l && l.location ? { location: l.location } : {}) }; }
 async function rejectOrder(o) {
